@@ -6,6 +6,6 @@
 // dalla Row Level Security, non dalla segretezza di questa chiave.
 // La chiave "secret" (sb_secret_...) NON va MAI messa qui.
 const APP_CONFIG = {
-  SUPABASE_URL: 'INSERIRE-URL-PROGETTO', // es. https://abcdefgh.supabase.co
-  SUPABASE_PUBLISHABLE_KEY: 'INSERIRE-CHIAVE-PUBLISHABLE', // sb_publishable_...
+  SUPABASE_URL: 'https://khvsvcctuejdtzycymnz.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_lfZM3u9oTOrYqvHqs_bOHQ_kquff-Nj',
 };
