@@ -1,0 +1,69 @@
+# Keep-alive a doppia mandata:
+# 1. Ogni giorno una query leggera a Supabase: i progetti Free vengono messi in
+#    pausa dopo una settimana di bassa attività, e le chiamate API contano come
+#    attività (https://supabase.com/docs/guides/platform/free-project-pausing).
+# 2. Una volta a settimana un commit di timestamp: nelle repo pubbliche GitHub
+#    disabilita i workflow schedulati dopo 60 giorni SENZA attività nella repo
+#    (https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow),
+#    e il commit settimanale azzera quel contatore: così il ping non muore mai.
+#
+# Richiede due secret nella repo (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL  = https://<project-ref>.supabase.co
+#   SUPABASE_KEY  = chiave publishable (sb_publishable_...)
+name: Keep-alive Supabase
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # ogni giorno alle 06:17 UTC
+  workflow_dispatch: {}     # lanciabile anche a mano per prova
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase (query leggera sulle categorie)
+        id: ping
+        run: |
+          http_code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/categories?select=id&limit=1")
+          echo "Risposta Supabase: HTTP $http_code"
+          # 200 = ok. Qualunque risposta del database conta come attività e
+          # scongiura la pausa, ma un codice diverso segnala che qualcosa non
+          # va (chiave sbagliata, progetto spostato) e va visto.
+          if [ "$http_code" != "200" ]; then
+            echo "::error::Il ping a Supabase ha risposto $http_code (atteso 200). Controllare SUPABASE_URL e SUPABASE_KEY nei secret."
+            exit 1
+          fi
+
+      # always(): il commit che tiene vivo il workflow deve partire anche
+      # quando il ping fallisce, altrimenti dopo 60 giorni di ping rotti
+      # GitHub spegne lo schedule e si perdono tutte e due le protezioni.
+      - name: Commit settimanale di keep-alive (tiene vivo il workflow stesso)
+        if: always()
+        run: |
+          mkdir -p .github
+          file=.github/last-keepalive.txt
+          today=$(date -u +%Y-%m-%d)
+          last=$(cat "$file" 2>/dev/null || echo "1970-01-01")
+          last_epoch=$(date -u -d "$last" +%s 2>/dev/null || echo 0)
+          today_epoch=$(date -u -d "$today" +%s)
+          age_days=$(( (today_epoch - last_epoch) / 86400 ))
+          if [ "$age_days" -ge 7 ]; then
+            echo "$today" > "$file"
+            git config user.name "keepalive-bot"
+            git config user.email "actions@github.com"
+            git add "$file"
+            git commit -m "chore: keep-alive $today"
+            git push
+            echo "Commit di keep-alive fatto ($today, il precedente aveva $age_days giorni)."
+          else
+            echo "Ultimo commit di keep-alive di $age_days giorni fa: non serve ancora."
+          fi

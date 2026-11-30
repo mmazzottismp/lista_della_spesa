@@ -1,0 +1,120 @@
+# Lista Spesa 🛒
+
+App di lista della spesa condivisa per la famiglia: funziona su iPhone e Android
+come **PWA** (web app installabile sulla schermata Home), senza App Store e senza
+costi. Chiunque della famiglia aggiunge prodotti (con categoria obbligatoria,
+foto e commenti), chi fa la spesa li spunta, chiude la spesa registrando i
+prezzi (pre-compilati con l'ultimo prezzo noto) e la foto dello scontrino, e le
+statistiche mostrano la torta delle spese per categoria nel periodo scelto.
+
+- **Frontend**: HTML/CSS/JS vanilla, nessun build step. Librerie da CDN con
+  versione pinnata e hash di integrità: [supabase-js](https://supabase.com/docs/reference/javascript/installing)
+  e [Chart.js](https://www.chartjs.org/).
+- **Backend**: [Supabase](https://supabase.com) piano Free (database Postgres,
+  autenticazione, foto, aggiornamenti in tempo reale).
+- **Hosting**: GitHub Pages (gratuito su repository pubblica).
+
+---
+
+## Messa in opera (una volta sola, ~20 minuti)
+
+### 1. Progetto Supabase
+
+1. Creare un account su [supabase.com](https://supabase.com) (gratuito, senza carta).
+2. Creare un nuovo progetto, scegliendo una **region europea** (es. Frankfurt).
+3. **Disattivare le iscrizioni pubbliche**: *Authentication → Sign In / Up →
+   Allow new users to sign up = OFF*. Solo così la famiglia resta l'unico accesso.
+4. Creare gli utenti della famiglia: *Authentication → Users → Add user →
+   Create new user*, uno per persona, con email e password (spuntare
+   *Auto Confirm User*).
+5. Aprire il **SQL Editor**, incollare l'intero contenuto di
+   [`setup_supabase.sql`](./setup_supabase.sql) ed eseguirlo. Crea tabelle,
+   categorie, permessi (RLS), bucket foto, realtime e le due funzioni che
+   l'app usa per chiudere la spesa e calcolare le statistiche. È rilanciabile
+   senza danni, e va rilanciato ogni volta che quel file cambia.
+6. (Facoltativo) In *Table Editor → profiles* correggere i `display_name`
+   (nascono dalla parte dell'email prima della `@`).
+
+### 2. Configurazione dell'app
+
+In *Project Settings → API Keys* copiare:
+
+- **Project URL** (es. `https://abcdefgh.supabase.co`)
+- la chiave **publishable** (`sb_publishable_...`)
+
+e incollarli in [`js/config.js`](./js/config.js). La chiave publishable è
+[pensata per stare nel codice pubblico](https://supabase.com/docs/guides/api/api-keys):
+i dati sono protetti dalla Row Level Security. La chiave **secret**
+(`sb_secret_...`) non va MAI messa in questa repo.
+
+### 3. Pubblicazione su GitHub Pages
+
+1. Creare una repository **pubblica** su GitHub (su piano Free, Pages funziona
+   solo con repo pubbliche) e caricarci questi file.
+2. *Settings → Pages → Source: Deploy from a branch → Branch: `main`, cartella
+   `/ (root)` → Save*.
+3. Dopo qualche minuto l'app è su `https://<utente>.github.io/<repo>/`.
+
+### 4. Keep-alive (importante!)
+
+Supabase Free **mette in pausa** i progetti con bassa attività su 7 giorni
+([docs](https://supabase.com/docs/guides/platform/free-project-pausing)). Il
+workflow [`.github/workflows/keepalive.yml`](./.github/workflows/keepalive.yml)
+fa ogni giorno una query leggera, e una volta a settimana un commit di
+timestamp (nelle repo pubbliche GitHub [disabilita i workflow schedulati](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)
+dopo 60 giorni senza attività: il commit azzera il contatore).
+
+Per attivarlo: *Settings → Secrets and variables → Actions → New repository
+secret*, due volte:
+
+| Secret | Valore |
+|---|---|
+| `SUPABASE_URL` | lo stesso URL di `js/config.js` |
+| `SUPABASE_KEY` | la stessa chiave publishable di `js/config.js` |
+
+Poi *Actions → Keep-alive Supabase → Run workflow* per una prova: deve finire
+verde. Se un giorno il progetto risultasse comunque in pausa, si riattiva senza
+perdere nulla dal dashboard Supabase con *Resume project*.
+
+### 5. Installazione sui telefoni
+
+L'app va **installata sulla Home**, non solo aperta nel browser:
+
+- **iPhone (Safari)**: aprire l'URL → tasto Condividi → *Aggiungi alla
+  schermata Home*.
+- **Android (Chrome)**: aprire l'URL → menu ⋮ → *Aggiungi a schermata Home* /
+  *Installa app*.
+
+Ognuno accede con la propria email e password (restano memorizzate).
+
+---
+
+## Uso quotidiano
+
+- **Aggiungere**: nella pagina Lista, cercare il prodotto; se esiste si
+  aggiunge con quantità/commento/foto, se non esiste si crea (nome e categoria
+  obbligatori, descrizione e foto consigliate per ritrovarlo domani).
+- **Al supermercato**: tap su una tessera = nel carrello; ri-tap = torna in
+  lista. Il badge con l'iniziale dice chi l'ha chiesto; 💬/📷 aprono commento e
+  foto della richiesta (da lì si può anche rimuovere un prodotto dalla lista).
+- **In cassa**: *Chiudi spesa* → prezzi pre-compilati con l'ultimo prezzo noto,
+  da confermare o ritoccare; negozio, data, foto scontrino e totale scontrino
+  facoltativi (il totale serve solo da controllo: se non coincide con la somma
+  degli articoli l'app lo segnala). Il salvataggio è in un colpo solo: se cade
+  la rete o se un altro telefono ha già chiuso la stessa spesa, non resta
+  niente a metà e l'app lo dice.
+- **Statistiche**: torta per categoria e dettaglio importi, su mese corrente,
+  mese scorso, 3 mesi, anno o periodo personalizzato.
+
+## Manutenzione
+
+- **Aggiornare l'app**: modificare i file, alzare `CACHE_NAME` in
+  [`sw.js`](./sw.js) (es. `lista-spesa-v2`), commit e push: GitHub Pages
+  ripubblica da solo e i telefoni si aggiornano alla prima apertura.
+- **Backup**: il piano Free non ha backup automatici. Export manuale:
+  *Database → Backups* oppure `supabase db dump` con la
+  [CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
+  Le foto si riscaricano dal bucket `photos` (*Storage*).
+- **Limiti del piano Free**: 500 MB di database e 1 GB di foto. L'app comprime
+  ogni foto a ~150 KB, quindi 1 GB ≈ oltre 6.000 foto: anni di uso familiare.
+  Avvicinandosi al limite Supabase avvisa via email.

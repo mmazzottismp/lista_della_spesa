@@ -1,0 +1,11 @@
+# Niente segreti nel codice: la chiave publishable in js/config.js è pubblica
+# per progetto (protetta da RLS), la chiave secret non va MAI in questa repo.
+.env
+*.local
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+# Artefatti di collaudo locale
+.playwright-mcp/
