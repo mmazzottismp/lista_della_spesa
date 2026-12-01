@@ -1,7 +1,7 @@
 // Service worker: cache dell'app shell per apertura istantanea e offline.
 // I dati (Supabase) passano SEMPRE dalla rete: la verità sta sul server.
 // Ad ogni modifica dell'app va alzata la versione, così i telefoni si aggiornano.
-var CACHE_NAME = 'lista-spesa-v11';
+var CACHE_NAME = 'lista-spesa-v12';
 
 // File dell'app: senza uno di questi l'app non parte, quindi il precaricamento
 // deve riuscire per tutti (se fallisce, il service worker non si installa).
@@ -15,18 +15,18 @@ var SHELL = [
   './categorie.html',
   './account.html',
   './recupera.html',
-  './css/style.css?v=11',
-  './js/config.js?v=11',
-  './js/supabase-client.js?v=11',
-  './js/common.js?v=11',
-  './js/notifiche.js?v=11',
-  './js/lista.js?v=11',
-  './js/spesa.js?v=11',
-  './js/catalogo.js?v=11',
-  './js/statistiche.js?v=11',
-  './js/categorie.js?v=11',
-  './js/account.js?v=11',
-  './js/recupera.js?v=11',
+  './css/style.css?v=12',
+  './js/config.js?v=12',
+  './js/supabase-client.js?v=12',
+  './js/common.js?v=12',
+  './js/notifiche.js?v=12',
+  './js/lista.js?v=12',
+  './js/spesa.js?v=12',
+  './js/catalogo.js?v=12',
+  './js/statistiche.js?v=12',
+  './js/categorie.js?v=12',
+  './js/account.js?v=12',
+  './js/recupera.js?v=12',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

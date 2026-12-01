@@ -18,8 +18,25 @@ create table if not exists public.push_subscriptions (
   auth text not null,
   user_agent text,                        -- per riconoscere quale telefono è
   created_at timestamptz not null default now(),
-  last_ok_at timestamptz                  -- ultima consegna riuscita
+  last_ok_at timestamptz,                 -- ultima consegna riuscita
+  -- Si accettano solo i recapiti dei servizi di notifica veri. Ci scrive solo
+  -- la famiglia, ma un indirizzo salvato qui diventa una richiesta che parte
+  -- dai server di Supabase: meglio che non possa puntare dove capita.
+  constraint recapito_di_un_servizio_vero check (
+    endpoint ~ '^https://([a-z0-9-]+\.)*(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|notify\.windows\.com)/'
+  )
 );
+
+-- Su un database dove la tabella esisteva già senza questo controllo
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'recapito_di_un_servizio_vero') then
+    alter table public.push_subscriptions add constraint recapito_di_un_servizio_vero check (
+      endpoint ~ '^https://([a-z0-9-]+\.)*(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|notify\.windows\.com)/'
+    );
+  end if;
+end;
+$$;
 
 create index if not exists push_subscriptions_user_idx
   on public.push_subscriptions (user_id);
@@ -71,3 +88,7 @@ grant execute on function public.dettaglio_richiesta(bigint) to service_role;
 --   Name: avvisa-la-famiglia
 --   Table: list_items    Events: Insert
 --   Type: Supabase Edge Functions    Function: notifica-lista
+--   HTTP Headers: aggiungere  x-webhook-secret: <la parola d'ordine>
+--   La stessa parola va nei segreti della funzione, alla voce WEBHOOK_SECRET:
+--   senza, chiunque conosca l'indirizzo della funzione potrebbe far squillare
+--   i telefoni di casa quando vuole.

@@ -160,12 +160,20 @@ che non funzionerebbe.
    `notifica-lista`, e incollare il contenuto di
    [`supabase/functions/notifica-lista/index.ts`](./supabase/functions/notifica-lista/index.ts).
    Poi *Deploy function*.
-3. **Edge Functions → Secrets**, due segreti:
+3. **Edge Functions → Secrets**, tre segreti:
    - `VAPID_KEYS` — il JSON con le due chiavi, su una riga sola
    - `VAPID_SUBJECT` — un recapito, es. `mailto:tuo@indirizzo.it`
+   - `WEBHOOK_SECRET` — una parola d'ordine inventata, lunga e a caso
 4. **Database → Webhooks → Create a new hook**:
    - Name `avvisa-la-famiglia`, Table `list_items`, Events **Insert**
    - Type **Supabase Edge Functions**, Function `notifica-lista`
+   - **HTTP Headers**: aggiungere `x-webhook-secret` con la stessa parola
+     d'ordine del punto 3
+
+La parola d'ordine serve perché l'indirizzo della funzione è pubblico: senza,
+chiunque lo conoscesse potrebbe far squillare i telefoni di casa quando vuole.
+La funzione rifiuta chi non la presenta, e se il segreto non è configurato
+rifiuta tutti.
 
 La chiave pubblica corrispondente sta già in [`js/config.js`](./js/config.js):
 è pubblica per necessità, mentre quella privata vive solo fra i segreti di
@@ -178,6 +186,8 @@ avvisi.
   chiamata e quante notifiche ha spedito.
 - Un telefono che disinstalla l'app o revoca il permesso smette di rispondere:
   la funzione se ne accorge e cancella da sola la sua registrazione.
+- Se nei log compare `403 non autorizzato`, la parola d'ordine nell'intestazione
+  del webhook non coincide con quella nei segreti della funzione.
 - Il piano gratuito include 500.000 chiamate al mese: per una famiglia non è
   un limite che si possa sfiorare.
 
