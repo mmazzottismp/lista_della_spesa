@@ -56,9 +56,8 @@
   }
 
   async function loadProducts() {
-    // I prodotti messi da parte non compaiono fra i suggerimenti: restano
-    // nel database per le statistiche, ma non si ripropongono ogni volta
-    // che si cerca qualcosa.
+    // I prodotti tolti dal catalogo non compaiono fra i suggerimenti:
+    // restano nel database solo perché le loro spese passate non si perdano.
     var res = await sb.from('products')
       .select('id, name, description, category_id, photo_path')
       .is('archived_at', null)
@@ -473,18 +472,35 @@
         }).select().single();
 
         if (prodRes.error) {
-          // Qualcuno l'ha creato da un altro telefono: non è un vicolo cieco,
-          // si recupera il prodotto esistente e si riapre la richiesta su quello.
+          // Il nome esiste già. Due casi, e nessuno dei due è un vicolo cieco:
+          // o qualcuno l'ha creato da un altro telefono, oppure era stato
+          // tolto dal catalogo e vive ancora nel database per le sue spese
+          // passate. In quel caso lo si rimette in circolazione.
           if (prodRes.error.code === '23505') {
             if (photoPath) await removePhoto(photoPath);
+            var tolto = await sb.from('products')
+              .select('id, name, description, category_id, photo_path, archived_at')
+              .ilike('name', nameVal)
+              .limit(1);
+            var trovato = (!tolto.error && tolto.data && tolto.data[0]) ? tolto.data[0] : null;
+
+            if (trovato && trovato.archived_at) {
+              var risveglio = await sb.from('products')
+                .update({ archived_at: null, category_id: Number(catSelect.value) })
+                .eq('id', trovato.id);
+              if (risveglio.error) {
+                toast('Errore: ' + risveglio.error.message, true);
+                busy(btnSave, false);
+                return;
+              }
+              trovato.archived_at = null;
+            }
+
             await loadProducts();
-            var existing = allProducts.filter(function (p) {
-              return p.name.toLowerCase() === nameVal.toLowerCase();
-            })[0];
             backdrop.remove();
-            if (existing) {
-              toast('"' + nameVal + '" esisteva già: completa la richiesta');
-              openAddToListModal(existing);
+            if (trovato) {
+              toast('"' + trovato.name + '" era già nel catalogo: completa la richiesta');
+              openAddToListModal(trovato);
             } else {
               toast('"' + nameVal + '" esiste già nel catalogo', true);
             }

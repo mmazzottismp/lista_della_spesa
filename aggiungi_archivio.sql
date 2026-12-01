@@ -1,11 +1,16 @@
--- Aggiunge al catalogo la possibilità di mettere da parte un prodotto.
+-- Permette di togliere un prodotto dal catalogo senza perderne le spese.
 -- Da lanciare UNA volta nel SQL Editor di Supabase. Rilanciabile senza danni.
 --
--- Perché serve: un prodotto già comprato non si può cancellare senza portarsi
--- via le sue spese, e le statistiche dei mesi passati cambierebbero sotto i
--- piedi. Chi ha uno storico si mette da parte: sparisce dal catalogo e dalla
--- ricerca, ma resta nei conti.
--- Un prodotto mai comprato e non in lista, invece, l'app lo elimina davvero.
+-- Nell'app c'è un comando solo, "Elimina dal catalogo", e il prodotto sparisce
+-- sempre. Dietro però ci sono due strade: uno mai comprato viene cancellato
+-- davvero, uno già comprato no — se ne andrebbero le sue spese e i totali dei
+-- mesi passati cambierebbero. Quello resta qui, segnato con una data in
+-- archived_at, e nessuno lo vede più.
+--
+-- Per rivedere quelli tolti dal catalogo:
+--   select name, archived_at from public.products where archived_at is not null;
+-- Per rimetterne uno in circolazione:
+--   update public.products set archived_at = null where name = 'Nome del prodotto';
 
 alter table public.products add column if not exists archived_at timestamptz;
 
