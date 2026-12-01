@@ -18,7 +18,7 @@
     // com'è organizzato quello che si compra.
     document.querySelector('.app-header .header-right').insertBefore(
       el('button', {
-        class: 'btn-logout', title: 'Gestisci le categorie',
+        class: 'header-btn', title: 'Gestisci le categorie',
         'aria-label': 'Gestisci le categorie', text: '🎨',
         onclick: function () { window.location.href = './categorie.html'; },
       }),

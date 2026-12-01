@@ -316,11 +316,10 @@ function renderHeader(title, userName) {
   var header = el('header', { class: 'app-header' },
     el('h1', { text: title }),
     el('div', { class: 'header-right' },
-      el('span', { class: 'user-name', text: userName || '' }),
-      el('button', {
-        class: 'btn-logout', title: 'Esci', 'aria-label': 'Esci', text: '⎋',
-        onclick: function () { doLogout(); },
-      })
+      // Il proprio nome porta alla pagina dell'accesso: è lì che si cambia
+      // la password e si esce, invece di avere un comando "esci" a portata
+      // di pollice che si tocca per sbaglio.
+      el('a', { class: 'user-name', href: './account.html', text: userName || '' })
     )
   );
   document.body.insertBefore(header, document.body.firstChild);

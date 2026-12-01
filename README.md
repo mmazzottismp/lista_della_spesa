@@ -106,6 +106,41 @@ Ognuno accede con la propria email e password (restano memorizzate).
 - **Statistiche**: torta per categoria e dettaglio importi, su mese corrente,
   mese scorso, 3 mesi, anno o periodo personalizzato.
 
+## Password dimenticata
+
+Ognuno può cambiare la propria password da solo: tocca il **proprio nome** in alto
+a destra e arriva alla pagina dell'accesso, dove la cambia e può uscire da quel
+telefono.
+
+Chi la password l'ha **dimenticata** invece non può fare da solo, e non per una
+dimenticanza di progetto: il servizio di posta incluso in Supabase
+[scrive solo agli indirizzi dei membri del progetto](https://supabase.com/docs/guides/auth/auth-smtp)
+e rifiuta tutti gli altri con "Email address not authorized" (oltre a un limite di
+2 messaggi all'ora). Un link di recupero verso la gmail di un figlio non partirebbe.
+
+Finché resta così, si rimedia dal pannello Supabase in *Authentication → Users*:
+si elimina l'utente e lo si ricrea con *Add user → Create new user* e una password
+nuova (spuntando *Auto Confirm User*). Non si perde nulla di quello che la persona
+aveva scritto: prodotti, richieste e spese restano, sparisce solo l'attribuzione
+"chiesto da" sulle sue vecchie richieste.
+
+### Per attivare il recupero via email
+
+Serve un servizio di posta proprio. Gratis e sufficiente per una famiglia va bene
+qualunque fornitore SMTP (Brevo, Resend, o la posta che già usi).
+
+1. Nel pannello Supabase: *Project Settings → Authentication → SMTP Settings*,
+   attiva *Enable Custom SMTP* e inserisci i dati del fornitore.
+2. Sempre in *Authentication → URL Configuration*, metti come **Site URL**
+   l'indirizzo dell'app (`https://<utente>.github.io/<repo>/`) e aggiungi lo stesso
+   indirizzo con `account.html` in fondo fra i **Redirect URLs**: è la pagina a cui
+   il link di recupero deve riportare.
+3. In [`js/config.js`](./js/config.js) porta `EMAIL_RECOVERY_ENABLED` a `true`,
+   poi commit e push.
+
+Da quel momento il collegamento "Password dimenticata?" nella pagina d'accesso
+manda davvero il messaggio, e chi lo riceve sceglie la password nuova da solo.
+
 ## Manutenzione
 
 - **Aggiornare l'app**: modificare i file, alzare `CACHE_NAME` in
