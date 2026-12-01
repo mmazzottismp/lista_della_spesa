@@ -6,7 +6,9 @@
   var products = [];
   var categories = [];
   var lastPrices = {};
-  var activeProductIds = {}; // prodotti già in lista (pending/in_cart)
+  var activeProductIds = {};  // prodotti già in lista (pending/in_cart)
+  var acquistati = {};        // prodotti con almeno un acquisto alle spalle
+  var mostraArchivio = false;
 
   async function init() {
     currentUser = await requireAuth();
@@ -52,7 +54,7 @@
 
   async function reloadData() {
     var prodRes = await sb.from('products')
-      .select('id, name, description, category_id, photo_path')
+      .select('id, name, description, category_id, photo_path, archived_at')
       .order('name');
     if (prodRes.error) throw prodRes.error;
     products = prodRes.data;
@@ -68,38 +70,69 @@
     if (!activeRes.error && activeRes.data) {
       activeRes.data.forEach(function (i) { activeProductIds[i.product_id] = true; });
     }
+
+    // Chi ha uno storico di acquisti non si può cancellare: le sue spese
+    // sparirebbero dalle statistiche dei mesi passati.
+    var acqRes = await sb.from('purchases').select('product_id');
+    acquistati = {};
+    if (!acqRes.error && acqRes.data) {
+      acqRes.data.forEach(function (p) { acquistati[p.product_id] = true; });
+    }
   }
 
   function render(query) {
     var area = document.getElementById('catalog-area');
     clearNode(area);
 
+    var daParte = products.filter(function (p) { return p.archived_at; });
+
     var filtered = products.filter(function (p) {
+      if (mostraArchivio ? !p.archived_at : p.archived_at) return false;
       if (!query) return true;
       return p.name.toLowerCase().indexOf(query) !== -1 ||
         (p.description || '').toLowerCase().indexOf(query) !== -1;
     });
 
     if (filtered.length === 0) {
+      var messaggio = mostraArchivio
+        ? 'Nessun prodotto messo da parte.'
+        : products.length === 0
+          ? 'Il catalogo è vuoto: i prodotti si creano dalla pagina Lista.'
+          : 'Nessun prodotto trovato.';
       area.appendChild(el('div', { class: 'empty-state' },
         el('div', { class: 'big', text: '🧺' }),
-        el('div', { text: products.length === 0 ? 'Il catalogo è vuoto: i prodotti si creano dalla pagina Lista.' : 'Nessun prodotto trovato.' })
+        el('div', { text: messaggio })
       ));
-      return;
+    } else {
+      categories.forEach(function (cat) {
+        var inCat = filtered.filter(function (p) { return p.category_id === cat.id; });
+        if (inCat.length === 0) return;
+        area.appendChild(el('div', {
+          class: 'reparto' + (insegnaChiara(cat.color) ? ' chiaro' : ''),
+          style: '--cat:' + cat.color,
+        },
+          el('span', { text: cat.name }),
+          el('span', { class: 'n', text: String(inCat.length) })
+        ));
+        inCat.forEach(function (p) { area.appendChild(rowFor(p, cat)); });
+      });
     }
 
-    categories.forEach(function (cat) {
-      var inCat = filtered.filter(function (p) { return p.category_id === cat.id; });
-      if (inCat.length === 0) return;
-      area.appendChild(el('div', {
-        class: 'reparto' + (insegnaChiara(cat.color) ? ' chiaro' : ''),
-        style: '--cat:' + cat.color,
-      },
-        el('span', { text: cat.name }),
-        el('span', { class: 'n', text: String(inCat.length) })
-      ));
-      inCat.forEach(function (p) { area.appendChild(rowFor(p, cat)); });
-    });
+    // Il passaggio al ripostiglio e ritorno, solo se c'è qualcosa da vedere
+    if (daParte.length > 0 || mostraArchivio) {
+      area.appendChild(el('button', {
+        class: 'btn btn-secondary',
+        style: 'margin-top:18px',
+        text: mostraArchivio
+          ? 'Torna al catalogo'
+          : 'Messi da parte (' + daParte.length + ')',
+        onclick: function () {
+          mostraArchivio = !mostraArchivio;
+          render(document.getElementById('search').value.trim().toLowerCase());
+          window.scrollTo(0, 0);
+        },
+      }));
+    }
   }
 
   function rowFor(product, cat) {
@@ -122,6 +155,110 @@
       ),
       el('div', { class: 'p-price', text: lp ? fmtEuro(lp.price) : '—' })
     );
+  }
+
+  // Togliere un prodotto dal catalogo: tre strade diverse, perché le
+  // conseguenze lo sono. Un prodotto mai comprato si elimina e basta. Uno
+  // con uno storico di acquisti no: cancellarlo porterebbe via le sue spese
+  // e cambierebbe i totali dei mesi passati. Quello si mette da parte.
+  function aggiungiComandiFineVita(content, product, chiudi) {
+    if (product.archived_at) {
+      var btnRiprendi = el('button', {
+        class: 'btn btn-secondary',
+        style: 'margin-top:12px',
+        text: 'Rimetti nel catalogo',
+      });
+      btnRiprendi.addEventListener('click', async function () {
+        busy(btnRiprendi, true);
+        var res = await sb.from('products').update({ archived_at: null }).eq('id', product.id);
+        if (res.error) {
+          toast('Non è stato possibile rimetterlo: ' + res.error.message, true);
+          busy(btnRiprendi, false);
+          return;
+        }
+        chiudi();
+        toast('"' + product.name + '" è tornato nel catalogo');
+        await ricaricaEDisegna();
+      });
+      content.appendChild(btnRiprendi);
+      content.appendChild(el('p', { class: 'stats-sub', style: 'margin-top:8px' },
+        'Messo da parte il ' + fmtDate(product.archived_at) + '. Le sue spese sono sempre contate nelle statistiche.'));
+      return;
+    }
+
+    if (activeProductIds[product.id]) {
+      content.appendChild(el('p', { class: 'stats-sub', style: 'margin-top:14px' },
+        'Per toglierlo dal catalogo, rimuovilo prima dalla lista della spesa.'));
+      return;
+    }
+
+    var haStorico = !!acquistati[product.id];
+
+    var btn = el('button', {
+      class: 'btn btn-danger',
+      style: 'margin-top:12px',
+      text: haStorico ? 'Metti da parte' : 'Elimina dal catalogo',
+    });
+    btn.addEventListener('click', async function () {
+      if (btn.dataset.confirm !== 'yes') {
+        btn.dataset.confirm = 'yes';
+        btn.textContent = 'Sicuro? Tocca di nuovo';
+        btn.classList.add('btn-danger-armed');
+        return;
+      }
+      busy(btn, true);
+      var res;
+      if (haStorico) {
+        res = await sb.from('products')
+          .update({ archived_at: new Date().toISOString() })
+          .eq('id', product.id);
+      } else {
+        res = await sb.from('products').delete().eq('id', product.id);
+      }
+      if (res.error) {
+        // 23503 = qualcuno lo sta ancora usando (una richiesta vecchia, una
+        // spesa registrata nel frattempo): si mette da parte invece di perderlo
+        if (res.error.code === '23503') {
+          var ripiego = await sb.from('products')
+            .update({ archived_at: new Date().toISOString() })
+            .eq('id', product.id);
+          if (!ripiego.error) {
+            chiudi();
+            toast('"' + product.name + '" risulta usato in una spesa: l\'ho messo da parte invece di eliminarlo');
+            await ricaricaEDisegna();
+            return;
+          }
+        }
+        toast('Non è stato possibile: ' + res.error.message, true);
+        busy(btn, false);
+        return;
+      }
+      if (!haStorico) await removePhoto(product.photo_path);
+      chiudi();
+      toast(haStorico
+        ? '"' + product.name + '" messo da parte'
+        : '"' + product.name + '" eliminato');
+      await ricaricaEDisegna();
+    });
+    content.appendChild(btn);
+
+    content.appendChild(el('p', { class: 'stats-sub', style: 'margin-top:8px' },
+      haStorico
+        ? 'Lo hai già comprato, quindi non si elimina: sparisce dal catalogo e dalla ricerca, ma le sue spese restano nelle statistiche.'
+        : 'Non lo hai mai comprato: viene eliminato davvero, con la sua foto.'));
+  }
+
+  async function ricaricaEDisegna() {
+    try {
+      await reloadData();
+      // Svuotato il ripostiglio, non si resta a guardarlo vuoto
+      if (mostraArchivio && !products.some(function (p) { return p.archived_at; })) {
+        mostraArchivio = false;
+      }
+      render(document.getElementById('search').value.trim().toLowerCase());
+    } catch (e) {
+      // la modifica è salvata: si rivedrà alla prossima apertura
+    }
   }
 
   function openEditModal(product) {
@@ -156,9 +293,11 @@
       class: 'btn btn-secondary',
       text: alreadyInList ? 'Già in lista' : 'Metti in lista',
     });
-    if (alreadyInList) btnAddToList.disabled = true;
+    if (alreadyInList || product.archived_at) btnAddToList.disabled = true;
     var btnSave = el('button', { class: 'btn', text: 'Salva modifiche' });
     content.appendChild(el('div', { class: 'modal-actions' }, btnAddToList, btnSave));
+
+    aggiungiComandiFineVita(content, product, function () { backdrop.remove(); });
 
     var backdrop = showModal(content);
 

@@ -84,7 +84,10 @@ create table if not exists public.products (
   category_id bigint not null references public.categories (id),
   photo_path text,
   created_by uuid references public.profiles (id) on delete set null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Prodotto messo da parte: sparisce dal catalogo e dalla ricerca, ma le
+  -- sue spese restano nelle statistiche dei mesi in cui è stato comprato.
+  archived_at timestamptz
 );
 
 -- Unicità del nome senza distinguere maiuscole/minuscole
@@ -177,6 +180,9 @@ begin
   alter table public.trips add column if not exists receipt_photo_path text;
   alter table public.products add column if not exists description text;
   alter table public.products add column if not exists photo_path text;
+  -- Prodotto messo da parte: sparisce dal catalogo e dalla ricerca, ma le
+  -- sue spese restano nelle statistiche dei mesi in cui è stato comprato.
+  alter table public.products add column if not exists archived_at timestamptz;
 
   -- FK verso profiles/trips senza ON DELETE: le rifacciamo con SET NULL,
   -- altrimenti non si può più cancellare un utente dal dashboard.

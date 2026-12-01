@@ -56,8 +56,12 @@
   }
 
   async function loadProducts() {
+    // I prodotti messi da parte non compaiono fra i suggerimenti: restano
+    // nel database per le statistiche, ma non si ripropongono ogni volta
+    // che si cerca qualcosa.
     var res = await sb.from('products')
       .select('id, name, description, category_id, photo_path')
+      .is('archived_at', null)
       .order('name');
     if (res.error) throw res.error;
     allProducts = res.data;

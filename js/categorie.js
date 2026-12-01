@@ -32,6 +32,8 @@
       if (res.error) throw res.error;
       categories = res.data;
 
+      // Anche i prodotti messi da parte tengono occupata la categoria: il
+      // database non lascia cancellarne una finché qualcuno la usa.
       var prods = await sb.from('products').select('category_id');
       usage = {};
       if (!prods.error) {
