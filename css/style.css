@@ -459,6 +459,84 @@ img.p-img { font-size: 0; }
 .login-wrap h1 { font-size: 1.5rem; margin: 6px 0 24px; }
 .login-wrap form { text-align: left; }
 
+/* ---------- Spese del periodo (statistiche) ---------- */
+.card-title { margin: 0 0 4px; font-size: 1rem; }
+.trip-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 4px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 0.95rem;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.trip-row:last-child { border-bottom: none; }
+.trip-row:active { background: var(--bg); }
+.trip-date { font-weight: 700; white-space: nowrap; }
+.trip-store { flex: 1; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trip-amount { color: var(--text-soft); }
+.trip-detail { margin: 10px 0; }
+
+/* ---------- Categorie ---------- */
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.cat-swatch { width: 8px; height: 38px; border-radius: 4px; flex: none; }
+.cat-emoji { font-size: 1.4rem; width: 28px; text-align: center; }
+.cat-name {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--text);
+}
+.cat-name .nm { display: block; font-weight: 700; font-size: 0.95rem; }
+.cat-name .sub { display: block; font-size: 0.75rem; color: var(--text-soft); }
+.cat-move {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 1rem;
+  color: var(--text);
+  cursor: pointer;
+}
+.cat-move:disabled { opacity: 0.3; cursor: default; }
+
+.emoji-input { font-size: 1.6rem; text-align: center; max-width: 90px; }
+
+.palette { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.swatch-on {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--card);
+}
+
+.btn-danger-armed { background: var(--red); color: #fff; border-color: var(--red); }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed;

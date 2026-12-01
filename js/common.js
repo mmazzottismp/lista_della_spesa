@@ -13,7 +13,10 @@ function el(tag, attrs) {
       Object.keys(attrs[k]).forEach(function (d) { node.dataset[d] = attrs[k][d]; });
     } else if (k.indexOf('on') === 0 && typeof attrs[k] === 'function') {
       node.addEventListener(k.slice(2), attrs[k]);
-    } else {
+    } else if (attrs[k] !== null && attrs[k] !== undefined) {
+      // Un attributo con valore null va omesso, non impostato: scriverlo
+      // metterebbe la stringa "null", e per disabled/readonly/checked
+      // qualunque valore vale quanto "sì".
       node.setAttribute(k, attrs[k]);
     }
   });

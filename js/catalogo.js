@@ -14,6 +14,16 @@
 
     renderHeader('🧺 Catalogo', '');
     renderTabbar('catalogo');
+    // Da qui si gestiscono le categorie: è il posto dove si ragiona di
+    // com'è organizzato quello che si compra.
+    document.querySelector('.app-header .header-right').insertBefore(
+      el('button', {
+        class: 'btn-logout', title: 'Gestisci le categorie',
+        'aria-label': 'Gestisci le categorie', text: '🎨',
+        onclick: function () { window.location.href = './categorie.html'; },
+      }),
+      document.querySelector('.app-header .user-name')
+    );
     var input = document.getElementById('search');
     input.addEventListener('input', function () { render(input.value.trim().toLowerCase()); });
     await load();

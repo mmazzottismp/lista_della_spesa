@@ -1,7 +1,7 @@
 // Service worker: cache dell'app shell per apertura istantanea e offline.
 // I dati (Supabase) passano SEMPRE dalla rete: la verità sta sul server.
 // Ad ogni modifica dell'app va alzata la versione, così i telefoni si aggiornano.
-var CACHE_NAME = 'lista-spesa-v2';
+var CACHE_NAME = 'lista-spesa-v3';
 
 // File dell'app: senza uno di questi l'app non parte, quindi il precaricamento
 // deve riuscire per tutti (se fallisce, il service worker non si installa).
@@ -12,6 +12,7 @@ var SHELL = [
   './spesa.html',
   './catalogo.html',
   './statistiche.html',
+  './categorie.html',
   './css/style.css',
   './js/config.js',
   './js/supabase-client.js',
@@ -20,6 +21,7 @@ var SHELL = [
   './js/spesa.js',
   './js/catalogo.js',
   './js/statistiche.js',
+  './js/categorie.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
