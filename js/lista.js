@@ -73,46 +73,65 @@
   }
 
   // ---------- Rendering ----------
-  function tileFor(item) {
+  // Una riga della lista: cassetta da spuntare a sinistra, nome in grande,
+  // e sotto chi l'ha chiesto. Tutta la riga è toccabile — al supermercato
+  // il pollice non deve centrare un quadratino.
+  function rigaFor(item) {
     var product = item.products;
     var cat = categoryById(categories, product.category_id);
     var inCart = item.status === 'in_cart';
-
-    var imgWrap = el('div', { class: 'tile-img-wrap' });
-    if (product.photo_path) {
-      var photo = el('img', { class: 'tile-img', alt: product.name });
-      applyPhoto(photo, product.photo_path);
-      imgWrap.appendChild(photo);
-    } else {
-      imgWrap.appendChild(el('div', { class: 'tile-img', text: cat.emoji }));
-    }
-    if (inCart) imgWrap.appendChild(el('div', { class: 'tile-check', text: '✓' }));
-
     var requester = profiles[item.requested_by];
-    var meta = [];
-    if (item.quantity) meta.push(item.quantity);
-    if (item.comment) meta.push('💬');
-    if (item.photo_path) meta.push('📷');
 
-    var tile = el('div', {
-      class: 'tile' + (inCart ? ' tile-checked' : ''),
+    var testo = el('span', { class: 'testo' });
+    var nome = el('span', { class: 'nome', text: product.name });
+    if (item.quantity) {
+      nome.appendChild(document.createTextNode(' '));
+      nome.appendChild(el('span', { class: 'qta', text: item.quantity }));
+    }
+    testo.appendChild(nome);
+    if (requester) {
+      testo.appendChild(el('span', { class: 'meta', text: 'chiesto da ' + requester }));
+    }
+    if (item.comment) {
+      testo.appendChild(el('span', { class: 'nota', text: item.comment }));
+    }
+    if (item.photo_path) {
+      testo.appendChild(el('span', { class: 'meta', text: '📷 con foto' }));
+    }
+
+    var riga = el('button', {
+      class: 'riga' + (inCart ? ' presa' : ''),
+      type: 'button',
+      style: '--cat:' + cat.color,
       dataset: { itemId: String(item.id) },
-      onclick: function () { toggleItem(item, tile); },
+      onclick: function () { toggleItem(item, riga); },
+      oncontextmenu: function (ev) { ev.preventDefault(); openDetailModal(item); },
     },
-      requester ? el('span', { class: 'badge badge-who', text: requester.charAt(0).toUpperCase() }) : null,
-      el('button', {
-        class: 'tile-more',
-        type: 'button',
-        text: '⋯',
-        'aria-label': 'Dettagli di ' + product.name,
-        onclick: function (ev) { ev.stopPropagation(); openDetailModal(item); },
-      }),
-      imgWrap,
-      el('div', { class: 'tile-name', text: product.name }),
-      meta.length ? el('div', { class: 'tile-meta', text: meta.join(' · ') }) : null
+      el('span', { class: 'quadro', text: inCart ? '✓' : '' }),
+      testo
     );
-    return tile;
+
+    // Pressione prolungata: apre il dettaglio con commento, foto e rimozione
+    var timer = null;
+    riga.addEventListener('pointerdown', function () {
+      timer = setTimeout(function () {
+        timer = null;
+        openDetailModal(item);
+      }, 550);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      riga.addEventListener(ev, function () {
+        if (timer) { clearTimeout(timer); timer = null; }
+      });
+    });
+    riga.addEventListener('click', function (ev) {
+      // se la pressione prolungata ha già aperto il dettaglio, il tocco non spunta
+      if (modalIsOpen()) ev.stopImmediatePropagation();
+    }, true);
+
+    return riga;
   }
+
 
   function renderList() {
     var area = document.getElementById('list-area');
@@ -128,50 +147,52 @@
       ));
     }
 
-    // Sezioni per categoria, nell'ordine delle categorie
+    // Un banco per categoria, nell'ordine in cui si gira il supermercato
     categories.forEach(function (cat) {
       var itemsInCat = pending.filter(function (i) { return i.products.category_id === cat.id; });
       if (itemsInCat.length === 0) return;
-      var section = el('div', { class: 'cat-section' },
-        el('h2', { class: 'cat-title' },
-          el('span', { class: 'cat-dot', style: 'background:' + cat.color }),
-          cat.emoji + ' ' + cat.name
-        )
-      );
-      var grid = el('div', { class: 'tiles' });
-      itemsInCat.forEach(function (item) { grid.appendChild(tileFor(item)); });
-      section.appendChild(grid);
-      area.appendChild(section);
+      area.appendChild(el('div', {
+        class: 'reparto' + (insegnaChiara(cat.color) ? ' chiaro' : ''),
+        style: '--cat:' + cat.color,
+      },
+        el('span', { text: cat.name }),
+        el('span', { class: 'n', text: String(itemsInCat.length) })
+      ));
+      itemsInCat.forEach(function (item) { area.appendChild(rigaFor(item)); });
     });
 
-    // Sezione carrello
+    // Quello che è già nel carrello, in fondo
     if (inCart.length > 0) {
-      area.appendChild(el('div', { class: 'cart-header', text: '🛒 Nel carrello (' + inCart.length + ')' }));
-      var cartGrid = el('div', { class: 'tiles' });
-      inCart.forEach(function (item) { cartGrid.appendChild(tileFor(item)); });
-      area.appendChild(cartGrid);
+      area.appendChild(el('div', { class: 'cart-header' },
+        el('span', { text: 'Nel carrello' }),
+        el('span', { class: 'n', text: String(inCart.length) })
+      ));
+      inCart.forEach(function (item) { area.appendChild(rigaFor(item)); });
     }
 
-    // Pulsante di chiusura spesa, con spazio sotto per non coprire le tessere
+    // La barra di chiusura, con sotto lo spazio per non coprire l'ultima riga
     var oldFab = document.getElementById('fab-checkout');
     if (oldFab) oldFab.remove();
     if (inCart.length > 0) {
       document.body.appendChild(el('button', {
         id: 'fab-checkout',
         class: 'fab',
-        text: 'Chiudi spesa (' + inCart.length + ')',
         onclick: function () { window.location.href = './spesa.html'; },
-      }));
-      document.body.style.paddingBottom = '170px';
+      },
+        el('span', { text: 'Chiudi la spesa' }),
+        el('span', { text: inCart.length + (inCart.length === 1 ? ' articolo' : ' articoli') })
+      ));
+      document.body.style.paddingBottom = '172px';
     } else {
       document.body.style.paddingBottom = '';
     }
   }
 
   // ---------- Spunta / de-spunta ----------
-  async function toggleItem(item, tileNode) {
+  async function toggleItem(item, rigaNode) {
+    if (modalIsOpen()) return;
     var newStatus = item.status === 'pending' ? 'in_cart' : 'pending';
-    tileNode.classList.add('tile-waiting');
+    rigaNode.classList.add('in-attesa');
     // L'update è condizionato allo stato di partenza: se un altro telefono
     // è arrivato prima, non tocca niente e ce ne accorgiamo dal .select().
     var res = await sb.from('list_items')
@@ -179,7 +200,7 @@
       .eq('id', item.id)
       .eq('status', item.status)
       .select();
-    tileNode.classList.remove('tile-waiting');
+    rigaNode.classList.remove('in-attesa');
 
     if (res.error) {
       toast('Errore: ' + res.error.message, true);
@@ -262,9 +283,8 @@
             input.value = '';
             openAddToListModal(p);
           },
-        }, el('span', { text: cat.emoji }),
-           el('span', { text: p.name }),
-           el('span', { class: 'sug-cat', text: cat.name })));
+        }, el('span', { text: p.name }),
+           el('span', { class: 'sug-cat', style: '--cat:' + cat.color, text: cat.name })));
       });
 
       var exact = allProducts.some(function (p) { return p.name.toLowerCase() === q; });

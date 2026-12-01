@@ -1,7 +1,7 @@
 // Service worker: cache dell'app shell per apertura istantanea e offline.
 // I dati (Supabase) passano SEMPRE dalla rete: la verità sta sul server.
 // Ad ogni modifica dell'app va alzata la versione, così i telefoni si aggiornano.
-var CACHE_NAME = 'lista-spesa-v4';
+var CACHE_NAME = 'lista-spesa-v5';
 
 // File dell'app: senza uno di questi l'app non parte, quindi il precaricamento
 // deve riuscire per tutti (se fallisce, il service worker non si installa).
@@ -40,6 +40,7 @@ var SHELL = [
 var CDN = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',
   'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js',
+  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600;700&display=swap',
 ];
 
 self.addEventListener('install', function (event) {

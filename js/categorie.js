@@ -7,10 +7,13 @@
 
   // Colori già distinti fra loro e leggibili anche da chi confonde
   // rosso e verde: sono quelli che diventano le fette della torta.
+  // Gli stessi colori della scala verificata: hanno tutti abbastanza
+  // contrasto per il testo sopra e non si confondono fra loro.
+  // Lo strumento che lo controlla è in design/verifica-colori.js
   var PALETTE = [
-    '#4CAF50', '#E53935', '#C98A2D', '#FDD835', '#8D6E63', '#42A5F5',
-    '#26C6DA', '#EC407A', '#AB47BC', '#607D8B', '#00897B', '#FF7043',
-    '#F9A825', '#5C6BC0', '#9E9E9E',
+    '#469535', '#A95B12', '#E7A400', '#B72A22', '#825423', '#CB3E7A',
+    '#723C98', '#1C5FA9', '#009285', '#4BB4DB', '#A52B7E', '#2E5F75',
+    '#F28837', '#7F9779',
   ];
 
   async function init() {
@@ -51,8 +54,7 @@
 
     categories.forEach(function (cat, i) {
       var count = usage[cat.id] || 0;
-      area.appendChild(el('div', { class: 'cat-row' },
-        el('span', { class: 'cat-swatch', style: 'background:' + cat.color }),
+      area.appendChild(el('div', { class: 'cat-row', style: '--cat:' + cat.color },
         el('span', { class: 'cat-emoji', text: cat.emoji }),
         el('button', {
           class: 'cat-name',

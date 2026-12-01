@@ -157,22 +157,45 @@
       el('div', { class: 'stats-sub', text: articoli + spese + ', dal ' + fmtDate(range.from) + ' al ' + fmtDate(range.to) })
     ));
 
-    // Torta
+    // Torta, con la percentuale scritta dentro le fette che la reggono:
+    // una campitura senza numeri non dice niente.
     var canvas = el('canvas', { id: 'pie' });
     area.appendChild(el('div', { class: 'stats-card' }, el('div', { class: 'chart-wrap' }, canvas)));
     if (chart) chart.destroy();
+
+    var etichetteDentro = {
+      id: 'etichetteDentro',
+      afterDatasetsDraw: function (c) {
+        var ctx = c.ctx;
+        var meta = c.getDatasetMeta(0);
+        meta.data.forEach(function (fetta, i) {
+          var pct = totalCents > 0 ? Math.round(rows[i].cents / totalCents * 100) : 0;
+          if (pct < 8) return; // sotto questa fetta il numero non ci sta
+          var p = fetta.tooltipPosition();
+          ctx.save();
+          ctx.font = '700 15px Archivo, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = insegnaChiara(rows[i].cat.color) ? '#19271F' : '#FFFFFF';
+          ctx.fillText(pct + '%', p.x, p.y);
+          ctx.restore();
+        });
+      },
+    };
+
     chart = new Chart(canvas, {
       type: 'pie',
       data: {
-        labels: rows.map(function (r) { return r.cat.emoji + ' ' + r.cat.name; }),
+        labels: rows.map(function (r) { return r.cat.name; }),
         datasets: [{
           data: rows.map(function (r) { return r.cents / 100; }),
           backgroundColor: rows.map(function (r) { return r.cat.color; }),
-          borderColor: '#faf6f1',
+          borderColor: '#FFFFFF',
           borderWidth: 2,
         }],
       },
       options: {
+        animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -185,6 +208,7 @@
           },
         },
       },
+      plugins: [etichetteDentro],
     });
 
     // Dettaglio per categoria
@@ -193,7 +217,7 @@
       var pct = totalCents > 0 ? Math.round(r.cents / totalCents * 100) : 0;
       legend.appendChild(el('div', { class: 'legend-row' },
         el('span', { class: 'cat-dot', style: 'background:' + r.cat.color }),
-        el('span', { text: r.cat.emoji + ' ' + r.cat.name }),
+        el('span', { text: r.cat.name }),
         el('span', { class: 'amount', text: fmtEuro(r.cents / 100) }),
         el('span', { class: 'pct', text: pct + '%' })
       ));

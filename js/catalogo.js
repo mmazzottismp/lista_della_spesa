@@ -91,9 +91,12 @@
     categories.forEach(function (cat) {
       var inCat = filtered.filter(function (p) { return p.category_id === cat.id; });
       if (inCat.length === 0) return;
-      area.appendChild(el('h2', { class: 'cat-title', style: 'margin-top:16px' },
-        el('span', { class: 'cat-dot', style: 'background:' + cat.color }),
-        cat.emoji + ' ' + cat.name
+      area.appendChild(el('div', {
+        class: 'reparto' + (insegnaChiara(cat.color) ? ' chiaro' : ''),
+        style: '--cat:' + cat.color,
+      },
+        el('span', { text: cat.name }),
+        el('span', { class: 'n', text: String(inCat.length) })
       ));
       inCat.forEach(function (p) { area.appendChild(rowFor(p, cat)); });
     });
@@ -110,6 +113,7 @@
     var lp = lastPrices[product.id];
     return el('div', {
       class: 'product-row',
+      style: '--cat:' + cat.color,
       onclick: function () { openEditModal(product); },
     }, imgNode,
       el('div', { class: 'p-info' },

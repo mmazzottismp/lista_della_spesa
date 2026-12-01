@@ -8,6 +8,7 @@
   var currentUser = null;
   var cartItems = [];
   var lastPrices = {};
+  var categories = [];
   var saving = false;
 
   async function init() {
@@ -24,6 +25,7 @@
     try {
       var profiles = await getProfiles();
       setHeaderUser(profiles[currentUser.id] || '');
+      categories = await getCategories();
 
       var res = await sb.from('list_items')
         .select('id, product_id, quantity, comment, products(id, name, category_id)')
@@ -83,10 +85,11 @@
       }
       item._priceInput = price;
 
-      area.appendChild(el('div', { class: 'checkout-row' },
+      var cat = categoryById(categories, item.products.category_id);
+      area.appendChild(el('div', { class: 'checkout-row', style: '--cat:' + cat.color },
         el('div', { class: 'row-name' },
           el('div', { class: 'nm', text: item.products.name }),
-          item.quantity ? el('div', { class: 'sub', text: item.quantity }) : null
+          el('div', { class: 'sub', text: item.quantity ? item.quantity + ' · ' + cat.name : cat.name })
         ),
         el('span', { class: 'stats-sub', text: '€' }),
         price
@@ -95,8 +98,8 @@
 
     // Totale calcolato
     area.appendChild(el('div', { class: 'checkout-total' },
-      el('span', { text: 'Totale articoli' }),
-      el('span', { id: 'calc-total', text: fmtEuro(0) })
+      el('span', { text: 'Totale' }),
+      el('span', { class: 'cifra', id: 'calc-total', text: fmtEuro(0) })
     ));
     area.appendChild(el('div', { class: 'mismatch', id: 'mismatch', style: 'display:none' }));
 

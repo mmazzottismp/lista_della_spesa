@@ -275,7 +275,21 @@ function categoryById(categories, id) {
   for (var i = 0; i < categories.length; i++) {
     if (categories[i].id === id) return categories[i];
   }
-  return { id: 0, name: 'Altro', emoji: '📦', color: '#9E9E9E' };
+  return { id: 0, name: 'Altro', emoji: '📦', color: '#7F9779' };
+}
+
+// Sulle insegne chiare il testo bianco sparisce: si usa l'inchiostro.
+// Il calcolo è quello del contrasto WCAG, applicato al bianco sopra il fondo.
+function insegnaChiara(hex) {
+  if (!hex || hex.charAt(0) !== '#' || hex.length < 7) return false;
+  var lin = function (c) {
+    c = c / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  var L = 0.2126 * lin(parseInt(hex.slice(1, 3), 16)) +
+          0.7152 * lin(parseInt(hex.slice(3, 5), 16)) +
+          0.0722 * lin(parseInt(hex.slice(5, 7), 16));
+  return (1.05 / (L + 0.05)) < 4.5;
 }
 
 // ---- Modale condivisa ----
