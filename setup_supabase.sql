@@ -60,6 +60,7 @@ insert into public.categories (name, emoji, color, sort_order) values
   ('Carne e pesce',     '🥩', '#E53935', 20),
   ('Pane e colazione',  '🥖', '#C98A2D', 30),
   ('Latticini e uova',  '🧀', '#FDD835', 40),
+  ('Pasta, riso e pane confezionato', '🍝', '#F9A825', 45),
   ('Dispensa',          '🥫', '#8D6E63', 50),
   ('Surgelati',         '🧊', '#42A5F5', 60),
   ('Bevande',           '🥤', '#26C6DA', 70),
