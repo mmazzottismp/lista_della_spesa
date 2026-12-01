@@ -347,8 +347,24 @@ function setHeaderUser(name) {
 // ---- Registrazione del service worker (tutte le pagine) ----
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      // Si controlla se c'è una versione nuova a ogni avvio e al rientro
+      // dallo sfondo: senza, l'app aggiornata può restare quella vecchia
+      // per giorni, perché il controllo automatico è raro.
+      reg.update().catch(function () {});
+      onPageVisible(function () { reg.update().catch(function () {}); });
+    }).catch(function () {
       // Senza service worker l'app funziona comunque, solo senza cache offline.
+    });
+
+    // Quando la versione nuova prende il comando, la pagina si ricarica una
+    // volta sola: altrimenti si continuerebbe a vedere l'app vecchia con
+    // sotto il motore nuovo.
+    var giaRicaricata = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (giaRicaricata) return;
+      giaRicaricata = true;
+      window.location.reload();
     });
   });
 }

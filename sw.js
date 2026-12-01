@@ -1,7 +1,7 @@
 // Service worker: cache dell'app shell per apertura istantanea e offline.
 // I dati (Supabase) passano SEMPRE dalla rete: la verità sta sul server.
 // Ad ogni modifica dell'app va alzata la versione, così i telefoni si aggiornano.
-var CACHE_NAME = 'lista-spesa-v5';
+var CACHE_NAME = 'lista-spesa-v6';
 
 // File dell'app: senza uno di questi l'app non parte, quindi il precaricamento
 // deve riuscire per tutti (se fallisce, il service worker non si installa).
@@ -83,9 +83,42 @@ self.addEventListener('fetch', function (event) {
   // Supabase (API, storage, auth): sempre rete, mai cache.
   if (url.hostname.indexOf('supabase.co') !== -1) return;
 
-  // App shell e librerie: si risponde subito con la copia in cache e si
-  // aggiorna in sottofondo. Con campo scarso l'app parte lo stesso, invece
-  // di restare su schermo bianco ad aspettare la rete.
+  // Le PAGINE si chiedono sempre alla rete, con un tetto di tre secondi:
+  // sono loro a dire quale versione dell'app si sta usando, e servirle dalla
+  // cache significa mostrare l'app di ieri a chi l'ha appena aggiornata.
+  // Se la rete tarda o manca, risponde la copia salvata.
+  var isPagina = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').indexOf('text/html') !== -1;
+
+  if (isPagina) {
+    event.respondWith(
+      Promise.race([
+        fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copia = res.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.put(req, copia); }));
+          }
+          return res;
+        }),
+        new Promise(function (resolve) {
+          setTimeout(function () { resolve(null); }, 3000);
+        }),
+      ]).catch(function () { return null; }).then(function (res) {
+        if (res) return res;
+        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+          return cached || caches.match('./index.html') || new Response(
+            'Pagina non disponibile offline',
+            { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+          );
+        });
+      })
+    );
+    return;
+  }
+
+  // Stile, script e librerie: prima la copia salvata, aggiornata in sottofondo.
+  // Qui la cache va bene, perché la pagina appena scaricata chiede già i nomi
+  // giusti e la versione del magazzino cambia a ogni rilascio.
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.match(req, { ignoreSearch: true }).then(function (cached) {
@@ -99,7 +132,6 @@ self.addEventListener('fetch', function (event) {
         });
 
         if (cached) {
-          // La cache risponde ora; l'aggiornamento continua dopo la risposta.
           event.waitUntil(network);
           return cached;
         }
