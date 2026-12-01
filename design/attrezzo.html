@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavola Timbrata, direzione visiva per Lista Spesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nero:#000000;
+  --carta:#FFFFFF;
+  --cemento:#D8DCDC;
+  --giallo:#FFD400;
+  --blu:#1140DF;
+  --banco:#56605E;
+
+  --r-frutta:#2E7D32;
+  --r-carne:#B3261E;
+  --r-latticini:#8FC2EA;
+  --r-casa:#2A4BD7;
+  --r-pasta:#C88A00;
+  --r-colazione:#6B4226;
+  --r-pane:#E0B870;
+  --r-bevande:#6A3DB5;
+  --r-farmacia:#00A0A0;
+  --r-surgelati:#AEBCC4;
+  --r-animali:#7B8A1F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cemento);
+  color:var(--nero);
+  font-family:'Archivo','Archivo Narrow',system-ui,'Segoe UI',Roboto,sans-serif;
+  font-size:16px;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul{margin:0}
+button{font:inherit;color:inherit}
+
+/* ---------- registri tipografici ---------- */
+.exp{font-variation-settings:'wdth' 125,'wght' 700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cond{font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;letter-spacing:0}
+.nome{font-variation-settings:'wdth' 112,'wght' 800;letter-spacing:-.015em}
+.nota-txt{font-variation-settings:'wdth' 100,'wght' 500}
+
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+
+/* ================= MANIFESTO ================= */
+.manifesto{background:var(--nero);color:var(--carta);padding:0 0 46px}
+.dentro{max-width:1640px;margin:0 auto;padding:0 40px}
+.filo{height:14px;background:var(--giallo)}
+.manifesto h1{
+  font-variation-settings:'wdth' 118,'wght' 800;
+  font-size:clamp(46px,6.4vw,96px);
+  line-height:.92;letter-spacing:-.03em;
+  padding-top:40px;
+}
+.manifesto .sotto{
+  font-variation-settings:'wdth' 100,'wght' 500;
+  font-size:19px;margin-top:14px;color:#C6CCCA;max-width:60ch
+}
+.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px;max-width:1200px}
+.tre p{font-variation-settings:'wdth' 100,'wght' 450;font-size:16.5px;line-height:1.5;color:#E9EDEC;
+  border-top:3px solid var(--giallo);padding-top:12px}
+.tre p b{font-variation-settings:'wdth' 100,'wght' 700;color:#fff}
+
+.blocco-t{font-size:13.5px;color:var(--giallo);font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;margin:38px 0 14px}
+
+.pastiglie{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:flex;align-items:center;gap:10px;border:2px solid #4A5250;padding:8px 14px 8px 8px}
+.pill i{width:30px;height:30px;display:block;border:1px solid #4A5250}
+.pill span{font-variation-settings:'wdth' 100,'wght' 600;font-size:14.5px}
+.pill b{font-variation-settings:'wdth' 125,'wght' 500;font-variant-numeric:tabular-nums;font-size:13.5px;color:#9AA3A1;margin-left:4px}
+
+.scala{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));border:2px solid #4A5250;max-width:1480px}
+.scala div{min-width:0}
+.scala i{display:block;height:34px}
+.scala span{display:block;font-size:12.5px;line-height:1.2;padding:7px 8px 9px;color:#D5DAD9;
+  font-variation-settings:'wdth' 85,'wght' 600;border-right:1px solid #2A2F2E}
+.scala p{grid-column:1/-1;font-size:14px;color:#9AA3A1;padding:10px 12px;border-top:1px solid #2A2F2E;
+  font-variation-settings:'wdth' 100,'wght' 450}
+
+.caratteri{display:grid;grid-template-columns:repeat(2,minmax(280px,480px));gap:0;border:2px solid #4A5250;max-width:1000px}
+.caratteri div{padding:14px 18px;border-right:1px solid #2A2F2E;border-bottom:1px solid #2A2F2E}
+.caratteri .campione{font-size:28px;line-height:1.1;display:block}
+.caratteri .ruolo{font-size:13.5px;color:#9AA3A1;margin-top:6px;display:block;font-variation-settings:'wdth' 100,'wght' 500}
+.famiglia{font-size:15px;color:#C6CCCA;margin-top:12px;font-variation-settings:'wdth' 100,'wght' 450;max-width:70ch}
+
+/* ================= TAVOLO DEI TELEFONI ================= */
+.tavolo{max-width:1700px;margin:0 auto;padding:44px 22px 80px;
+  display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
+.posto{width:420px}
+.etichetta{display:flex;align-items:baseline;gap:12px;border-bottom:4px solid var(--nero);padding-bottom:8px;margin-bottom:16px}
+.etichetta h2{font-variation-settings:'wdth' 75,'wght' 800;text-transform:uppercase;font-size:23px;letter-spacing:0}
+.etichetta span{font-size:14px;color:var(--banco);font-variation-settings:'wdth' 100,'wght' 500}
+.didascalia{font-size:14px;line-height:1.45;color:#3A4240;margin-top:16px;font-variation-settings:'wdth' 100,'wght' 450}
+
+.telaio{width:420px;border:15px solid var(--nero);border-radius:36px;overflow:hidden;background:var(--nero)}
+.schermo{width:390px;height:800px;overflow-y:auto;background:var(--cemento);position:relative;
+  scrollbar-width:thin;scrollbar-color:#000 var(--cemento)}
+.schermo::-webkit-scrollbar{width:6px}
+.schermo::-webkit-scrollbar-thumb{background:#000}
+.schermo::-webkit-scrollbar-track{background:#C3C9C9}
+
+/* barra di stato */
+.stato{height:30px;background:var(--nero);color:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;font-size:12.5px;font-variation-settings:'wdth' 100,'wght' 600}
+.tacche{display:flex;gap:3px;align-items:flex-end}
+.tacche i{display:block;width:3px;background:#fff}
+.tacche i:nth-child(1){height:5px}.tacche i:nth-child(2){height:8px}.tacche i:nth-child(3){height:11px}
+.batt{width:22px;height:11px;border:1.5px solid #fff;position:relative;margin-left:6px}
+.batt::after{content:"";position:absolute;inset:2px;right:7px;background:#fff}
+
+/* testata applicazione */
+.testata{background:var(--nero);color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:6}
+.testata .riga1{display:flex;align-items:center;justify-content:space-between}
+.testata .titolo{font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;font-size:14px;color:var(--giallo)}
+.conteggio{display:flex;align-items:baseline;gap:9px;margin-top:8px}
+.conteggio .cifra{font-variation-settings:'wdth' 125,'wght' 800;font-size:52px;line-height:.86;color:var(--giallo)}
+.conteggio .dice{font-variation-settings:'wdth' 100,'wght' 600;font-size:19px}
+.testata .altro{font-size:14px;color:#AEB6B4;font-variation-settings:'wdth' 100,'wght' 500;text-align:right;line-height:1.25}
+.testata .altro b{display:block;color:#fff;font-size:20px;font-variation-settings:'wdth' 125,'wght' 700}
+
+/* cerca e aggiungi */
+.cerca{display:flex;gap:0;position:sticky;top:0;z-index:5;background:var(--cemento);padding:10px 10px 10px}
+.cerca .campo{flex:1;height:62px;background:#fff;border:3px solid var(--nero);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--banco)}
+.cerca .campo span{font-size:17px;font-variation-settings:'wdth' 100,'wght' 500}
+.cerca .piu{width:62px;height:62px;background:var(--giallo);border:3px solid var(--nero);border-left:0;
+  display:flex;align-items:center;justify-content:center;color:var(--nero)}
+.cerca .piu .ico{width:30px;height:30px;stroke-width:3.4}
+
+/* gruppo reparto */
+.gruppo{background:#fff;border-top:3px solid var(--nero);border-bottom:3px solid var(--nero);
+  border-left:11px solid var(--cat,#000);margin:0 0 10px}
+.reparto{display:flex;align-items:center;height:44px;padding:0 14px;border-bottom:2px solid var(--nero);background:#fff}
+.reparto h3{font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;font-size:16px}
+.reparto .quanti{margin-left:auto;font-variation-settings:'wdth' 100,'wght' 700;font-size:16px;color:var(--banco)}
+
+.riga{display:flex;align-items:stretch;min-height:96px;border-bottom:2px solid var(--nero);background:#fff}
+.gruppo .riga:last-child{border-bottom:0}
+.dati{flex:1;padding:14px 12px 14px 14px;display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.dati h4{font-variation-settings:'wdth' 112,'wght' 800;font-size:25px;line-height:1.02;letter-spacing:-.015em}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qta{background:var(--nero);color:#fff;font-variation-settings:'wdth' 85,'wght' 700;font-size:14px;padding:3px 8px 4px}
+.chi{font-size:15px;color:var(--banco);font-variation-settings:'wdth' 100,'wght' 600}
+.segno{width:30px;height:30px;border:2px solid var(--nero);display:flex;align-items:center;justify-content:center;background:#fff}
+.segno .ico{width:18px;height:18px;stroke-width:2.2}
+.commento{display:flex;align-items:center;gap:8px;color:#2A302F;font-size:15.5px;font-variation-settings:'wdth' 100,'wght' 500}
+.commento .ico{width:18px;height:18px;color:var(--banco)}
+
+.presa{width:76px;flex:none;border:0;border-left:2px solid var(--nero);background:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.presa .quadro{width:42px;height:42px;border:3px solid var(--nero);display:block;background:#fff}
+
+/* riga timbrata */
+.timbrata{background:var(--nero);color:#fff;min-height:70px;border-bottom:2px solid #3A403F}
+.timbrata .dati{gap:5px;padding:10px 12px 10px 14px}
+.timbrata .dati h4{font-variation-settings:'wdth' 100,'wght' 600;font-size:19px;color:#fff}
+.timbrata .qta{background:#fff;color:#000}
+.timbrata .chi{color:#9AA3A1}
+.timbrata .presa{background:var(--giallo);border-left:2px solid var(--nero);color:var(--nero)}
+.timbrata .presa .ico{width:34px;height:34px;stroke-width:3.6}
+
+.carrello-testa{display:flex;align-items:center;height:54px;padding:0 14px;background:var(--giallo);
+  border-top:3px solid var(--nero);border-bottom:3px solid var(--nero)}
+.carrello-testa h3{font-variation-settings:'wdth' 70,'wght' 800;text-transform:uppercase;font-size:18px}
+.carrello-testa span{margin-left:auto;font-variation-settings:'wdth' 125,'wght' 800;font-size:22px}
+.carrello{background:var(--nero);border-bottom:3px solid var(--nero)}
+
+/* barra in basso */
+.barra{position:sticky;bottom:0;display:flex;align-items:stretch;height:86px;background:var(--giallo);
+  border-top:4px solid var(--nero);z-index:6}
+.barra-info{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px}
+.barra-info .grande{font-variation-settings:'wdth' 125,'wght' 800;font-size:30px;line-height:1}
+.barra-info .piccolo{font-size:14.5px;font-variation-settings:'wdth' 100,'wght' 600;margin-top:3px}
+.barra-azione{width:148px;background:var(--nero);color:#fff;border:0;border-left:4px solid var(--nero);
+  font-variation-settings:'wdth' 70,'wght' 800;text-transform:uppercase;font-size:21px;cursor:pointer}
+
+/* ---------- schermata chiudi spesa ---------- */
+.campi-testa{display:flex;border-top:3px solid #3A403F}
+.campo-t{flex:1;padding:12px 14px 14px}
+.campo-t:first-child{flex:1.4;border-right:2px solid #3A403F}
+.campo-t .et{font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;font-size:12px;color:#AEB6B4}
+.campo-t .val{font-variation-settings:'wdth' 90,'wght' 700;font-size:18px;margin-top:4px;color:#fff;
+  border-bottom:3px solid var(--giallo);padding-bottom:5px;display:inline-block}
+.campo-t .val.num{font-variation-settings:'wdth' 125,'wght' 700;font-variant-numeric:tabular-nums}
+
+.scontrino{display:flex;align-items:center;gap:14px;background:#fff;border-top:3px solid var(--nero);
+  border-bottom:3px solid var(--nero);padding:12px 14px}
+.scontrino .mini{width:62px;height:76px;flex:none;border:3px solid var(--nero);background:#fff}
+.scontrino .txt{flex:1}
+.scontrino .txt b{display:block;font-variation-settings:'wdth' 100,'wght' 700;font-size:17px}
+.scontrino .txt span{display:block;font-size:14.5px;color:var(--banco);margin-top:3px;font-variation-settings:'wdth' 100,'wght' 500}
+.rifai{border:3px solid var(--nero);background:#fff;padding:12px 14px;font-variation-settings:'wdth' 70,'wght' 700;
+  text-transform:uppercase;font-size:14px;cursor:pointer}
+
+.conto{background:#fff;border-bottom:3px solid var(--nero)}
+.voce{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-bottom:2px solid var(--nero);min-height:88px}
+.voce:last-child{border-bottom:0}
+.voce .sx{flex:1;min-width:0}
+.voce .sx h4{font-variation-settings:'wdth' 108,'wght' 700;font-size:21px;line-height:1.05}
+.voce .sx p{font-size:14.5px;color:var(--banco);margin-top:5px;font-variation-settings:'wdth' 100,'wght' 500}
+.voce .spina{width:8px;align-self:stretch;flex:none;background:var(--cat,#000);margin:-12px 4px -12px -14px}
+.prezzo{flex:none;text-align:right}
+.prezzo .campo{width:134px;height:60px;border:3px solid var(--nero);background:#fff;display:flex;
+  align-items:center;justify-content:flex-end;gap:5px;padding:0 10px}
+.prezzo .campo b{font-variation-settings:'wdth' 125,'wght' 700;font-variant-numeric:tabular-nums;font-size:27px}
+.prezzo .campo i{font-style:normal;font-size:19px;font-variation-settings:'wdth' 100,'wght' 600;color:var(--banco)}
+.prezzo .sotto{font-size:12.5px;color:var(--banco);margin-top:5px;font-variation-settings:'wdth' 100,'wght' 500;
+  font-variant-numeric:tabular-nums}
+.prezzo .campo.attivo{border-color:var(--blu);box-shadow:inset 0 0 0 2px var(--blu)}
+.prezzo .campo.attivo b{color:var(--blu)}
+.prezzo .campo.attivo .cur{width:3px;height:30px;background:var(--blu);display:block}
+.prezzo .sotto.nuovo{color:var(--blu);font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;font-size:12px}
+
+/* ---------- statistiche ---------- */
+.avviso{display:flex;align-items:center;gap:10px;background:var(--giallo);border-bottom:3px solid var(--nero);
+  padding:11px 14px;font-size:15px;font-variation-settings:'wdth' 100,'wght' 600}
+.avviso .vai{margin-left:auto;font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;font-size:13px;
+  border-bottom:3px solid var(--nero);padding-bottom:1px}
+
+.periodo{display:flex;background:#fff;border-bottom:3px solid var(--nero)}
+.periodo button{flex:1;height:58px;background:#fff;border:0;border-right:2px solid var(--nero);
+  font-variation-settings:'wdth' 75,'wght' 700;text-transform:uppercase;font-size:16px;cursor:pointer}
+.periodo button:last-child{border-right:0}
+.periodo button.on{background:var(--nero);color:#fff}
+
+.torta-blocco{background:#fff;border-bottom:3px solid var(--nero);padding:20px 0 22px;display:flex;justify-content:center}
+.torta{width:224px;height:224px;border-radius:50%;border:3px solid var(--nero);
+  background:conic-gradient(
+    var(--r-frutta) 0 63.4deg, #fff 63.4deg 65.4deg,
+    var(--r-carne) 65.4deg 123deg, #fff 123deg 125deg,
+    var(--r-latticini) 125deg 168.4deg, #fff 168.4deg 170.4deg,
+    var(--r-casa) 170.4deg 209.6deg, #fff 209.6deg 211.6deg,
+    var(--r-pasta) 211.6deg 245.4deg, #fff 245.4deg 247.4deg,
+    var(--r-colazione) 247.4deg 274.7deg, #fff 274.7deg 276.7deg,
+    var(--r-pane) 276.7deg 300.2deg, #fff 300.2deg 302.2deg,
+    var(--r-bevande) 302.2deg 323.2deg, #fff 323.2deg 325.2deg,
+    var(--r-farmacia) 325.2deg 341.7deg, #fff 341.7deg 343.7deg,
+    var(--r-surgelati) 343.7deg 352.6deg, #fff 352.6deg 354.6deg,
+    var(--r-animali) 354.6deg 360deg)}
+
+.sommario{display:flex;background:var(--nero);color:#fff;border-bottom:3px solid var(--nero)}
+.sommario div{flex:1;padding:12px 14px;border-right:2px solid #3A403F}
+.sommario div:last-child{border-right:0}
+.sommario .et{font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase;font-size:12px;color:#AEB6B4}
+.sommario .val{font-variation-settings:'wdth' 115,'wght' 700;font-variant-numeric:tabular-nums;font-size:19px;margin-top:3px;white-space:nowrap}
+
+.dettaglio{background:#fff;border-bottom:3px solid var(--nero)}
+.voce-s{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px 0 0;border-bottom:1px solid #C3C9C9}
+.voce-s:last-child{border-bottom:0}
+.voce-s .spina{width:14px;height:56px;flex:none;background:var(--cat)}
+.voce-s .nomer{flex:1;font-variation-settings:'wdth' 100,'wght' 650;font-size:17px;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voce-s .perc{font-size:13.5px;color:var(--banco);font-variation-settings:'wdth' 110,'wght' 500;
+  font-variant-numeric:tabular-nums;width:46px;text-align:right;white-space:nowrap}
+.voce-s .imp{font-variation-settings:'wdth' 115,'wght' 700;font-variant-numeric:tabular-nums;font-size:20px;
+  width:100px;text-align:right;white-space:nowrap}
+
+.bottone-largo{display:flex;align-items:center;justify-content:space-between;width:100%;background:#fff;
+  border:3px solid var(--nero);height:68px;padding:0 16px;margin:12px 10px;width:calc(100% - 20px);
+  font-variation-settings:'wdth' 75,'wght' 700;text-transform:uppercase;font-size:17px;cursor:pointer}
+.tre-barre{display:flex;flex-direction:column;gap:4px;width:26px}
+.tre-barre i{display:block;height:4px;background:var(--nero)}
+.tre-barre i:nth-child(2){width:72%}
+.tre-barre i:nth-child(3){width:44%}
+
+/* ---------- azzeramento ---------- */
+.spiega{background:#fff;border-top:3px solid var(--nero);border-bottom:3px solid var(--nero);padding:14px;
+  font-size:16px;line-height:1.45;font-variation-settings:'wdth' 100,'wght' 500}
+.modo{background:#fff;border-bottom:3px solid var(--nero);margin-bottom:10px;border-top:3px solid var(--nero)}
+.modo-testa{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:2px solid var(--nero)}
+.modo-testa h3{font-variation-settings:'wdth' 75,'wght' 800;text-transform:uppercase;font-size:18px}
+.modo-testa .tag{margin-left:auto;background:var(--nero);color:#fff;font-size:12px;padding:4px 8px;
+  font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase}
+.modo p.desc{padding:11px 14px;font-size:15px;line-height:1.4;color:#2A302F;border-bottom:2px solid var(--nero);
+  font-variation-settings:'wdth' 100,'wght' 450}
+
+.spesa-r{display:flex;align-items:stretch;min-height:82px;border-bottom:2px solid var(--nero)}
+.spesa-r:last-child{border-bottom:0}
+.spesa-r .sx{flex:1;padding:12px 10px 12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.spesa-r .sx h4{font-variation-settings:'wdth' 108,'wght' 700;font-size:19px}
+.spesa-r .sx p{font-size:14px;color:var(--banco);font-variation-settings:'wdth' 100,'wght' 500;
+  font-variant-numeric:tabular-nums}
+.spesa-r .imp{display:flex;align-items:center;padding:0 10px;font-variation-settings:'wdth' 125,'wght' 700;
+  font-variant-numeric:tabular-nums;font-size:20px}
+.interr{width:76px;flex:none;border-left:2px solid var(--nero);display:flex;align-items:center;justify-content:center;
+  background:var(--nero);color:var(--giallo)}
+.interr .ico{width:34px;height:34px;stroke-width:3.4}
+.spesa-r.fuori{background:repeating-linear-gradient(45deg,#fff 0 8px,#E4E8E8 8px 16px)}
+.spesa-r.fuori .sx h4{color:#5A6260}
+.spesa-r.fuori .interr{background:#fff;color:var(--nero)}
+.spesa-r.fuori .interr .vuoto{width:38px;height:38px;border:3px solid var(--nero);background:#fff}
+.bollo{align-self:flex-start;background:var(--nero);color:#fff;font-size:11.5px;padding:3px 7px;margin-top:3px;
+  font-variation-settings:'wdth' 70,'wght' 700;text-transform:uppercase}
+
+.data-da{display:flex;align-items:center;gap:12px;padding:14px}
+.data-da .campo{height:62px;flex:1;border:3px solid var(--nero);display:flex;align-items:center;padding:0 14px;
+  font-variation-settings:'wdth' 125,'wght' 700;font-variant-numeric:tabular-nums;font-size:24px}
+.data-da .ok{height:62px;width:96px;background:var(--giallo);border:3px solid var(--nero);
+  font-variation-settings:'wdth' 70,'wght' 800;text-transform:uppercase;font-size:16px;cursor:pointer}
+
+.pericolo{border:3px solid var(--nero);background:#fff;margin:0 0 14px}
+.nastro{height:20px;background:repeating-linear-gradient(45deg,var(--nero) 0 14px,var(--giallo) 14px 28px)}
+.pericolo .corpo{padding:14px}
+.pericolo h3{font-variation-settings:'wdth' 75,'wght' 800;text-transform:uppercase;font-size:19px}
+.pericolo p{font-size:15px;line-height:1.4;margin-top:8px;font-variation-settings:'wdth' 100,'wght' 450}
+.conferma{margin-top:14px;background:var(--nero);color:#fff;padding:14px}
+.conferma b{display:block;font-variation-settings:'wdth' 100,'wght' 700;font-size:17px}
+.conferma .scadenza{height:10px;background:#3A403F;margin-top:10px}
+.conferma .scadenza i{display:block;height:10px;width:62%;background:var(--giallo)}
+.conferma .doppio{display:flex;gap:0;margin-top:12px}
+.conferma .annulla{flex:1;height:62px;background:#fff;color:#000;border:3px solid #fff;
+  font-variation-settings:'wdth' 70,'wght' 800;text-transform:uppercase;font-size:16px;cursor:pointer}
+.conferma .vai{flex:1;height:62px;background:var(--giallo);color:#000;border:3px solid var(--giallo);
+  font-variation-settings:'wdth' 70,'wght' 800;text-transform:uppercase;font-size:16px;cursor:pointer;margin-left:10px}
+
+.fondo-nota{padding:14px;font-size:13.5px;line-height:1.45;color:#3A4240;font-variation-settings:'wdth' 100,'wght' 450}
+.imbottitura{height:16px}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="i-lente" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.6 15.6 21.2 21.2"/></symbol>
+<symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M3.5 12.6 9.3 18.4 20.5 5.6"/></symbol>
+<symbol id="i-nota" viewBox="0 0 24 24"><path d="M3 4h18v12.5H8.5L3 21z"/></symbol>
+<symbol id="i-foto" viewBox="0 0 24 24"><path d="M2.5 7h4.2l1.8-2.8h7l1.8 2.8h4.2v13H2.5z"/><circle cx="12" cy="13.3" r="3.9"/></symbol>
+</defs></svg>
+
+<!-- ======================= MANIFESTO ======================= -->
+<div class="filo"></div>
+<header class="manifesto">
+  <div class="dentro">
+    <h1>Tavola Timbrata</h1>
+    <p class="sotto">Direzione visiva per Lista Spesa, la lista della spesa di una famiglia di quattro persone.</p>
+
+    <div class="tre">
+      <p><b>L'idea.</b> La lista non è un documento da guardare, è una tavola di segnaletica da leggere in piedi, a un braccio di distanza, con il carrello in mano: nomi enormi, righe alte, un solo colore che chiama all'azione.</p>
+      <p><b>Il gesto.</b> Chi prende un prodotto lo <b>timbra</b>: la riga si riempie di nero e si abbassa. Anche con l'occhio sfocato, alto e bianco vuol dire da prendere, basso e nero vuol dire preso.</p>
+      <p><b>Da dove viene.</b> Dai cartelli di reparto, dai terminali dei magazzini e dalle etichette adesive del banco: nessuna ombra, nessun angolo stondato, nessuna animazione. Solo righe, campiture piene e un giallo di sicurezza.</p>
+    </div>
+
+    <h2 class="blocco-t">Colori</h2>
+    <div class="pastiglie">
+      <span class="pill"><i style="background:#000000"></i><span>Nero segnale</span><b>#000000</b></span>
+      <span class="pill"><i style="background:#FFFFFF"></i><span>Carta</span><b>#FFFFFF</b></span>
+      <span class="pill"><i style="background:#D8DCDC"></i><span>Cemento</span><b>#D8DCDC</b></span>
+      <span class="pill"><i style="background:#FFD400"></i><span>Giallo sicurezza</span><b>#FFD400</b></span>
+      <span class="pill"><i style="background:#1140DF"></i><span>Blu strumento</span><b>#1140DF</b></span>
+      <span class="pill"><i style="background:#56605E"></i><span>Grigio banco</span><b>#56605E</b></span>
+    </div>
+
+    <h2 class="blocco-t">Scala di reparto, la stessa nella lista e nella torta</h2>
+    <div class="scala">
+      <div><i style="background:#2E7D32"></i><span>Frutta e verdura<br>#2E7D32</span></div>
+      <div><i style="background:#B3261E"></i><span>Carne e pesce<br>#B3261E</span></div>
+      <div><i style="background:#8FC2EA"></i><span>Latticini<br>#8FC2EA</span></div>
+      <div><i style="background:#2A4BD7"></i><span>Casa e pulizia<br>#2A4BD7</span></div>
+      <div><i style="background:#C88A00"></i><span>Pasta e riso<br>#C88A00</span></div>
+      <div><i style="background:#6B4226"></i><span>Colazione e caffè<br>#6B4226</span></div>
+      <div><i style="background:#E0B870"></i><span>Pane e forno<br>#E0B870</span></div>
+      <div><i style="background:#6A3DB5"></i><span>Bevande<br>#6A3DB5</span></div>
+      <div><i style="background:#00A0A0"></i><span>Farmacia<br>#00A0A0</span></div>
+      <div><i style="background:#AEBCC4"></i><span>Surgelati<br>#AEBCC4</span></div>
+      <div><i style="background:#7B8A1F"></i><span>Animali<br>#7B8A1F</span></div>
+      <p>Undici colori che alternano chiari e scuri, così restano distinti anche stampati in bianco e nero o visti da chi confonde rosso e verde. Regola di sistema: il colore non porta mai da solo l'informazione, accanto c'è sempre il nome del reparto e l'importo scritto.</p>
+    </div>
+
+    <h2 class="blocco-t">Caratteri</h2>
+    <div class="caratteri">
+      <div><span class="campione nome">Detersivo lavastoviglie</span><span class="ruolo">Larghezza 112, peso 800. Nomi dei prodotti: la voce principale, l'unica che si legge da lontano.</span></div>
+      <div><span class="campione exp">61,79 €</span><span class="ruolo">Larghezza 125, peso 700, cifre a passo fisso. Importi, totali, conteggi: lettura da strumento, le colonne restano allineate.</span></div>
+      <div><span class="campione cond">Casa e pulizia</span><span class="ruolo">Larghezza 70, peso 700, maiuscolo non spaziato. Fasce di reparto e comandi: occupa poco e si legge come un cartello.</span></div>
+      <div><span class="campione nota-txt">l'ha chiesto Anna, pastiglie non gel</span><span class="ruolo">Larghezza 100, peso 500. Note, commenti, chi ha chiesto il prodotto: la voce bassa, che non deve competere.</span></div>
+    </div>
+    <p class="famiglia">Un solo carattere, Archivo variabile (Google Fonts), usato a quattro larghezze diverse. La gerarchia nasce dalla larghezza e dal peso, non dall'aggiunta di famiglie: un attrezzo ha una voce sola, modulata.</p>
+  </div>
+</header>
+
+<!-- ======================= TELEFONI ======================= -->
+<main class="tavolo">
+
+  <!-- ============ 1. LISTA ============ -->
+  <section class="posto">
+    <div class="etichetta"><h2>Lista</h2><span>quello che manca</span></div>
+    <div class="telaio"><div class="schermo">
+
+      <div class="stato"><span>18:42</span><span style="display:flex;align-items:center"><span class="tacche"><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+
+      <div class="testata">
+        <div class="riga1">
+          <div>
+            <div class="titolo">Spesa di oggi</div>
+            <div class="conteggio"><span class="cifra">2</span><span class="dice">da prendere</span></div>
+          </div>
+          <div class="altro"><b>8</b>nel carrello</div>
+        </div>
+      </div>
+
+      <div class="cerca">
+        <div class="campo"><svg class="ico"><use href="#i-lente"/></svg><span>Cerca o aggiungi un prodotto</span></div>
+        <button class="piu"><svg class="ico"><use href="#i-piu"/></svg></button>
+      </div>
+
+      <section class="gruppo" style="--cat:#2E7D32">
+        <header class="reparto"><h3>Frutta e verdura</h3><span class="quanti">1</span></header>
+        <article class="riga">
+          <div class="dati">
+            <h4>Mele Golden</h4>
+            <div class="meta"><span class="qta">1,5 kg</span><span class="chi">Anna</span>
+              <span class="segno"><svg class="ico"><use href="#i-foto"/></svg></span></div>
+          </div>
+          <button class="presa" aria-label="Segna come preso"><span class="quadro"></span></button>
+        </article>
+      </section>
+
+      <section class="gruppo" style="--cat:#00A0A0">
+        <header class="reparto"><h3>Farmacia</h3><span class="quanti">1</span></header>
+        <article class="riga">
+          <div class="dati">
+            <h4>Cerotti</h4>
+            <div class="meta"><span class="qta">1 scatola</span><span class="chi">Luca</span></div>
+            <div class="commento"><svg class="ico"><use href="#i-nota"/></svg>quelli impermeabili</div>
+          </div>
+          <button class="presa" aria-label="Segna come preso"><span class="quadro"></span></button>
+        </article>
+      </section>
+
+      <header class="carrello-testa"><h3>Nel carrello</h3><span>8</span></header>
+      <div class="carrello">
+        <article class="riga timbrata">
+          <div class="dati"><h4>Detersivo lavastoviglie</h4>
+            <div class="meta"><span class="qta">1 confezione</span><span class="chi">mamma</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Pasta integrale</h4>
+            <div class="meta"><span class="qta">2 pacchi</span><span class="chi">Luca</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Passata di pomodoro</h4>
+            <div class="meta"><span class="qta">3 bottiglie</span><span class="chi">mamma</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Mozzarella</h4>
+            <div class="meta"><span class="qta">2 da 125 g</span><span class="chi">Anna</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Yogurt greco</h4>
+            <div class="meta"><span class="qta">4 vasetti</span><span class="chi">Anna</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Petto di pollo</h4>
+            <div class="meta"><span class="qta">600 g</span><span class="chi">mamma</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Pane</h4>
+            <div class="meta"><span class="qta">1 filone</span><span class="chi">papà</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+        <article class="riga timbrata">
+          <div class="dati"><h4>Caffè macinato</h4>
+            <div class="meta"><span class="qta">2 confezioni</span><span class="chi">papà</span></div></div>
+          <div class="presa"><svg class="ico"><use href="#i-check"/></svg></div>
+        </article>
+      </div>
+
+      <div class="barra">
+        <div class="barra-info"><span class="grande">8 articoli</span><span class="piccolo">presi, pronti da contare</span></div>
+        <button class="barra-azione">Chiudi</button>
+      </div>
+
+    </div></div>
+    <p class="didascalia">La riga da prendere è alta 96 px e il bersaglio di presa occupa il bordo destro per tutta l'altezza, 76 px di larghezza: è dove arriva il pollice quando il telefono sta in una mano sola. A sinistra la costola colorata del reparto, a destra l'azione, sempre.</p>
+  </section>
+
+  <!-- ============ 2. CHIUDI SPESA ============ -->
+  <section class="posto">
+    <div class="etichetta"><h2>Chiudi spesa</h2><span>i prezzi e il totale</span></div>
+    <div class="telaio"><div class="schermo">
+
+      <div class="stato"><span>19:07</span><span style="display:flex;align-items:center"><span class="tacche"><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+
+      <div class="testata">
+        <div class="riga1"><div class="titolo">Chiudi la spesa</div></div>
+        <div class="conteggio"><span class="cifra">13</span><span class="dice">articoli da confermare</span></div>
+      </div>
+      <div class="campi-testa" style="background:#000">
+        <div class="campo-t"><div class="et">Negozio</div><div class="val">Supermercato Il Girasole</div></div>
+        <div class="campo-t"><div class="et">Data</div><div class="val num">01/12/2026</div></div>
+      </div>
+
+      <div class="scontrino">
+        <svg class="mini" viewBox="0 0 62 76" aria-label="Foto dello scontrino">
+          <rect x="0" y="0" width="62" height="76" fill="#fff"/>
+          <g stroke="#56605E" stroke-width="3">
+            <path d="M8 12h46M8 22h30M8 32h46M8 42h38M8 52h46"/>
+          </g>
+          <path d="M8 64h46" stroke="#000" stroke-width="5"/>
+          <path d="M0 76 10 68 20 76 30 68 40 76 50 68 62 76" fill="none" stroke="#000" stroke-width="3"/>
+        </svg>
+        <div class="txt"><b>Scontrino allegato</b><span>foto scattata alle 19:04</span></div>
+        <button class="rifai">Rifai</button>
+      </div>
+
+      <div class="conto">
+        <div class="voce" style="--cat:#2E7D32"><span class="spina"></span>
+          <div class="sx"><h4>Mele Golden</h4><p>1,5 kg</p></div>
+          <div class="prezzo"><div class="campo"><b>3,45</b><i>€</i></div><div class="sotto">ultimo 3,30</div></div>
+        </div>
+        <div class="voce" style="--cat:#C88A00"><span class="spina"></span>
+          <div class="sx"><h4>Pasta integrale</h4><p>2 pacchi</p></div>
+          <div class="prezzo"><div class="campo"><b>2,98</b><i>€</i></div><div class="sotto">ultimo 2,98</div></div>
+        </div>
+        <div class="voce" style="--cat:#C88A00"><span class="spina"></span>
+          <div class="sx"><h4>Passata di pomodoro</h4><p>3 bottiglie</p></div>
+          <div class="prezzo"><div class="campo"><b>3,57</b><i>€</i></div><div class="sotto">ultimo 3,57</div></div>
+        </div>
+        <div class="voce" style="--cat:#8FC2EA"><span class="spina"></span>
+          <div class="sx"><h4>Mozzarella</h4><p>2 da 125 g</p></div>
+          <div class="prezzo"><div class="campo"><b>2,38</b><i>€</i></div><div class="sotto">ultimo 2,38</div></div>
+        </div>
+        <div class="voce" style="--cat:#8FC2EA"><span class="spina"></span>
+          <div class="sx"><h4>Yogurt greco</h4><p>4 vasetti</p></div>
+          <div class="prezzo"><div class="campo"><b>4,76</b><i>€</i></div><div class="sotto">ultimo 4,76</div></div>
+        </div>
+        <div class="voce" style="--cat:#B3261E"><span class="spina"></span>
+          <div class="sx"><h4>Petto di pollo</h4><p>620 g a 12,00 €/kg</p></div>
+          <div class="prezzo"><div class="campo attivo"><b>7,44</b><span class="cur"></span><i>€</i></div><div class="sotto nuovo">prezzo nuovo, ultimo 6,80</div></div>
+        </div>
+        <div class="voce" style="--cat:#E0B870"><span class="spina"></span>
+          <div class="sx"><h4>Pane</h4><p>1 filone</p></div>
+          <div class="prezzo"><div class="campo"><b>2,40</b><i>€</i></div><div class="sotto">ultimo 2,40</div></div>
+        </div>
+        <div class="voce" style="--cat:#6B4226"><span class="spina"></span>
+          <div class="sx"><h4>Caffè macinato</h4><p>2 confezioni</p></div>
+          <div class="prezzo"><div class="campo"><b>8,90</b><i>€</i></div><div class="sotto">ultimo 8,90</div></div>
+        </div>
+        <div class="voce" style="--cat:#2A4BD7"><span class="spina"></span>
+          <div class="sx"><h4>Detersivo lavastoviglie</h4><p>1 confezione</p></div>
+          <div class="prezzo"><div class="campo"><b>6,99</b><i>€</i></div><div class="sotto">ultimo 7,49</div></div>
+        </div>
+        <div class="voce" style="--cat:#00A0A0"><span class="spina"></span>
+          <div class="sx"><h4>Cerotti</h4><p>1 scatola</p></div>
+          <div class="prezzo"><div class="campo"><b>4,20</b><i>€</i></div><div class="sotto">primo acquisto</div></div>
+        </div>
+        <div class="voce" style="--cat:#8FC2EA"><span class="spina"></span>
+          <div class="sx"><h4>Latte intero</h4><p>6 da 1 L</p></div>
+          <div class="prezzo"><div class="campo"><b>6,54</b><i>€</i></div><div class="sotto">ultimo 6,54</div></div>
+        </div>
+        <div class="voce" style="--cat:#8FC2EA"><span class="spina"></span>
+          <div class="sx"><h4>Uova</h4><p>6 medie</p></div>
+          <div class="prezzo"><div class="campo"><b>2,19</b><i>€</i></div><div class="sotto">ultimo 2,05</div></div>
+        </div>
+        <div class="voce" style="--cat:#2A4BD7"><span class="spina"></span>
+          <div class="sx"><h4>Carta igienica</h4><p>12 rotoli</p></div>
+          <div class="prezzo"><div class="campo"><b>5,99</b><i>€</i></div><div class="sotto">ultimo 5,99</div></div>
+        </div>
+      </div>
+
+      <div class="barra">
+        <div class="barra-info"><span class="grande">61,79 €</span><span class="piccolo">totale di 13 articoli</span></div>
+        <button class="barra-azione">Salva</button>
+      </div>
+
+    </div></div>
+    <p class="didascalia">Il prezzo arriva già scritto con l'ultimo pagato: si conferma senza toccare niente. Il campo è 134 × 60 px, si corregge battendo una cifra, e la riga sotto dice sempre da dove viene quel numero. Il totale sta nella barra gialla e non se ne va mai dallo schermo.</p>
+  </section>
+
+  <!-- ============ 3. STATISTICHE ============ -->
+  <section class="posto">
+    <div class="etichetta"><h2>Statistiche</h2><span>dove sono finiti i soldi</span></div>
+    <div class="telaio"><div class="schermo">
+
+      <div class="stato"><span>21:15</span><span style="display:flex;align-items:center"><span class="tacche"><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+
+      <div class="testata">
+        <div class="riga1"><div class="titolo">Statistiche</div></div>
+        <div class="conteggio"><span class="cifra">387,40 €</span></div>
+        <div style="font-size:17px;margin-top:8px;font-variation-settings:'wdth' 100,'wght' 600">spesi a novembre 2026</div>
+      </div>
+
+      <div class="avviso"><svg class="ico" style="width:20px;height:20px"><use href="#i-nota"/></svg>1 spesa esclusa dal conteggio<span class="vai">Gestisci</span></div>
+
+      <div class="periodo">
+        <button class="on">Mese</button><button>3 mesi</button><button>Anno</button>
+      </div>
+
+      <div class="torta-blocco"><div class="torta" role="img" aria-label="Torta della spesa per reparto"></div></div>
+
+      <div class="sommario">
+        <div><div class="et">Spese</div><div class="val">7</div></div>
+        <div><div class="et">Media</div><div class="val">55,34 €</div></div>
+        <div><div class="et">Mese prima</div><div class="val">412,10 €</div></div>
+      </div>
+
+      <div class="dettaglio">
+        <div class="voce-s" style="--cat:#2E7D32"><span class="spina"></span><span class="nomer">Frutta e verdura</span><span class="perc">17,6%</span><span class="imp">68,20 €</span></div>
+        <div class="voce-s" style="--cat:#B3261E"><span class="spina"></span><span class="nomer">Carne e pesce</span><span class="perc">16,5%</span><span class="imp">64,10 €</span></div>
+        <div class="voce-s" style="--cat:#8FC2EA"><span class="spina"></span><span class="nomer">Latticini</span><span class="perc">12,6%</span><span class="imp">48,90 €</span></div>
+        <div class="voce-s" style="--cat:#2A4BD7"><span class="spina"></span><span class="nomer">Casa e pulizia</span><span class="perc">11,4%</span><span class="imp">44,30 €</span></div>
+        <div class="voce-s" style="--cat:#C88A00"><span class="spina"></span><span class="nomer">Pasta e riso</span><span class="perc">10,0%</span><span class="imp">38,60 €</span></div>
+        <div class="voce-s" style="--cat:#6B4226"><span class="spina"></span><span class="nomer">Colazione e caffè</span><span class="perc">8,1%</span><span class="imp">31,50 €</span></div>
+        <div class="voce-s" style="--cat:#E0B870"><span class="spina"></span><span class="nomer">Pane e forno</span><span class="perc">7,1%</span><span class="imp">27,40 €</span></div>
+        <div class="voce-s" style="--cat:#6A3DB5"><span class="spina"></span><span class="nomer">Bevande</span><span class="perc">6,4%</span><span class="imp">24,80 €</span></div>
+        <div class="voce-s" style="--cat:#00A0A0"><span class="spina"></span><span class="nomer">Farmacia</span><span class="perc">5,1%</span><span class="imp">19,90 €</span></div>
+        <div class="voce-s" style="--cat:#AEBCC4"><span class="spina"></span><span class="nomer">Surgelati</span><span class="perc">3,0%</span><span class="imp">11,70 €</span></div>
+        <div class="voce-s" style="--cat:#7B8A1F"><span class="spina"></span><span class="nomer">Animali</span><span class="perc">2,1%</span><span class="imp">8,00 €</span></div>
+      </div>
+
+      <button class="bottone-largo">Azzera o escludi spese <span class="tre-barre"><i></i><i></i><i></i></span></button>
+      <div class="imbottitura"></div>
+
+    </div></div>
+    <p class="didascalia">Il colore del reparto è lo stesso della costola nella lista: la torta non introduce un sistema nuovo, riusa quello che si vede ogni giorno. Accanto a ogni fetta c'è sempre il nome e l'importo scritto, quindi il colore non porta mai da solo l'informazione.</p>
+  </section>
+
+  <!-- ============ 4. AZZERA ============ -->
+  <section class="posto">
+    <div class="etichetta"><h2>Azzera</h2><span>togliere la spesa di prova</span></div>
+    <div class="telaio"><div class="schermo">
+
+      <div class="stato"><span>21:16</span><span style="display:flex;align-items:center"><span class="tacche"><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+
+      <div class="testata">
+        <div class="riga1"><div class="titolo">Statistiche</div></div>
+        <div style="font-variation-settings:'wdth' 112,'wght' 800;font-size:32px;line-height:1.05;margin-top:8px">Azzera il conteggio</div>
+      </div>
+
+      <div class="spiega">Tre modi per togliere di mezzo quello che non deve contare, dal più chirurgico al più drastico. Nessuno dei tre tocca la lista della spesa di oggi.</div>
+
+      <section class="modo">
+        <header class="modo-testa"><h3>Escludi una spesa</h3><span class="tag">Consigliato</span></header>
+        <p class="desc">La spesa resta nello storico ma esce dal grafico e dai totali. È il modo per far sparire un articolo di prova senza perdere niente di vero.</p>
+
+        <div class="spesa-r">
+          <div class="sx"><h4>Supermercato Il Girasole</h4><p>29/11/2026, 24 articoli</p></div>
+          <div class="imp">78,35 €</div>
+          <div class="interr"><svg class="ico"><use href="#i-check"/></svg></div>
+        </div>
+        <div class="spesa-r">
+          <div class="sx"><h4>Farmacia Comunale</h4><p>27/11/2026, 3 articoli</p></div>
+          <div class="imp">18,60 €</div>
+          <div class="interr"><svg class="ico"><use href="#i-check"/></svg></div>
+        </div>
+        <div class="spesa-r">
+          <div class="sx"><h4>Ferramenta Bosco</h4><p>26/11/2026, 2 articoli</p></div>
+          <div class="imp">11,40 €</div>
+          <div class="interr"><svg class="ico"><use href="#i-check"/></svg></div>
+        </div>
+        <div class="spesa-r fuori">
+          <div class="sx"><h4>Prova</h4><p>24/11/2026, 1 articolo</p><span class="bollo">fuori conteggio</span></div>
+          <div class="imp">0,99 €</div>
+          <div class="interr"><span class="vuoto"></span></div>
+        </div>
+      </section>
+
+      <section class="modo">
+        <header class="modo-testa"><h3>Conta solo da una data</h3></header>
+        <p class="desc">Tutto quello che è stato registrato prima resta sul telefono ma non entra più nelle statistiche. Utile quando le prime settimane erano prove.</p>
+        <div class="data-da">
+          <div class="campo">01/11/2026</div>
+          <button class="ok">Applica</button>
+        </div>
+      </section>
+
+      <div style="padding:0 10px">
+        <section class="pericolo">
+          <div class="nastro"></div>
+          <div class="corpo">
+            <h3>Azzera tutto</h3>
+            <p>Cancella tutte le spese registrate e tutti i prezzi memorizzati. Le statistiche ripartono da zero e i prezzi non arriveranno più precompilati. Non si torna indietro.</p>
+            <div class="conferma">
+              <b>Sicuro? Tocca Azzera entro 5 secondi.</b>
+              <div class="scadenza"><i></i></div>
+              <div class="doppio">
+                <button class="annulla">Annulla</button>
+                <button class="vai">Azzera</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p class="fondo-nota">La conferma non è una finestra che compare sopra: è un blocco che si apre dentro la pagina, con il nastro di pericolo sempre visibile sopra. Si annulla con il pollice, nello stesso posto dove si conferma.</p>
+      <div class="imbottitura"></div>
+
+    </div></div>
+    <p class="didascalia">Tre proposte invece di un solo pulsante: escludere la singola spesa di prova è quasi sempre la risposta giusta, la data di partenza serve dopo un periodo di rodaggio, l'azzeramento totale è l'ultima spiaggia e porta addosso il nastro giallo e nero.</p>
+  </section>
+
+</main>
+
+</body>
+</html>

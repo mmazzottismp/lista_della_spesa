@@ -1,0 +1,281 @@
+<title>Che faccia darle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  :root {
+    --ground: #EBEEF2;
+    --surface: #FFFFFF;
+    --ink: #14181D;
+    --ink-soft: #596573;
+    --line: #D5DBE3;
+    --accent: #1C5E6B;
+    --accent-soft: #E3EEF0;
+    --warn: #8A4B20;
+    --radius: 10px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #12161A;
+      --surface: #1A2027;
+      --ink: #E9EDF2;
+      --ink-soft: #97A3B1;
+      --line: #2A333C;
+      --accent: #6FBECB;
+      --accent-soft: #19323A;
+      --warn: #D99A63;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #12161A;
+    --surface: #1A2027;
+    --ink: #E9EDF2;
+    --ink-soft: #97A3B1;
+    --line: #2A333C;
+    --accent: #6FBECB;
+    --accent-soft: #19323A;
+    --warn: #D99A63;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 72px; }
+  .lede { max-width: 64ch; }
+
+  header {
+    padding: 56px 0 36px;
+  }
+  h1 {
+    font-family: "Libre Franklin", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  header p { margin: 0 0 12px; color: var(--ink-soft); }
+  header p strong { color: var(--ink); font-weight: 600; }
+
+  .cards { display: flex; flex-direction: column; gap: 28px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  }
+  @media (max-width: 760px) {
+    .card { grid-template-columns: 1fr; }
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    max-height: 420px;
+    object-fit: cover;
+    border-right: 1px solid var(--line);
+    background: var(--ground);
+  }
+  @media (max-width: 760px) {
+    .shot { border-right: none; border-bottom: 1px solid var(--line); max-height: 300px; }
+  }
+
+  .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .body h2 {
+    font-family: "Libre Franklin", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.45rem;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .idea { margin: 0; }
+  .note { margin: 0; font-size: 0.94rem; color: var(--ink-soft); }
+  .note b {
+    font-family: "Libre Franklin", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    display: block;
+  }
+  .note.rischio b { color: var(--warn); }
+
+  .palette { display: flex; gap: 5px; margin-top: 2px; }
+  .chip { width: 26px; height: 26px; border-radius: 5px; border: 1px solid rgba(0,0,0,.12); }
+
+  .open {
+    align-self: flex-start;
+    margin-top: 4px;
+    font-family: "Libre Franklin", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    color: var(--surface);
+    background: var(--accent);
+    padding: 11px 18px;
+    border-radius: 8px;
+  }
+  .open:hover { filter: brightness(1.08); }
+  .open:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .closing {
+    margin-top: 44px;
+    padding: 26px 24px;
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    max-width: 68ch;
+  }
+  .closing h2 {
+    font-family: "Libre Franklin", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin: 0 0 10px;
+  }
+  .closing p { margin: 0 0 12px; }
+  .closing p:last-child { margin-bottom: 0; }
+  .closing ul { margin: 0 0 12px; padding-left: 20px; }
+  .closing li { margin-bottom: 6px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Che faccia darle</h1>
+    <div class="lede">
+      <p>Quattro direzioni per la lista della spesa di famiglia. Ognuna è un mockup vero,
+        non uno schizzo: le tre schermate che useremo ogni giorno, con prodotti e prezzi veri.
+        <strong>Toccale e guardale a schermo intero</strong>, meglio se dal telefono, perché è lì che l'app vive.</p>
+      <p>La versione online adesso è il fondo crema con l'arancione: va sostituita perché è
+        esattamente l'aspetto che viene fuori da solo quando nessuno sceglie niente.</p>
+    </div>
+  </header>
+
+  <div class="cards">
+
+    <article class="card">
+      <img class="shot" src="anteprime/mercato.png" alt="Le tre schermate della direzione Insegna e Cassetta" style="object-position: center bottom">
+      <div class="body">
+        <h2>Insegna e Cassetta</h2>
+        <div class="palette">
+          <span class="chip" style="background:#0E4A2D"></span>
+          <span class="chip" style="background:#B82B22"></span>
+          <span class="chip" style="background:#F2C200"></span>
+          <span class="chip" style="background:#1F5FA8"></span>
+          <span class="chip" style="background:#EDF0E8"></span>
+        </div>
+        <p class="idea">Le categorie non sono etichette: sono banchi del mercato. Ognuna ha la sua
+          insegna dipinta, una fascia di colore pieno da bordo a bordo, e quel colore resta identico
+          dalla lista alla fetta della torta.</p>
+        <p class="note"><b>Cosa la rende forte</b>Si legge in piedi da mezzo metro. Niente emoji, quindi
+          è identica sul tuo iPhone e sul Samsung di tuo figlio. Le caselle da spuntare sono quadrati
+          grandi e inequivocabili, e il totale è enorme.</p>
+        <p class="note rischio"><b>Dove può stancare</b>I colori sono molto carichi: con dodici categorie
+          aperte, la lista diventa una bandiera. Il verde bottega e il rosso insegna vanno tenuti a bada.</p>
+        <a class="open" href="mercato.html" target="_blank" rel="noopener">Guarda le tre schermate</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <img class="shot" src="anteprime/cucina.png" alt="Le tre schermate della direzione Smalto e Magnete" style="object-position: center 72%">
+      <div class="body">
+        <h2>Smalto e Magnete</h2>
+        <div class="palette">
+          <span class="chip" style="background:#1C4F8F"></span>
+          <span class="chip" style="background:#F2B01E"></span>
+          <span class="chip" style="background:#6E9C5A"></span>
+          <span class="chip" style="background:#C0392B"></span>
+          <span class="chip" style="background:#FFFFFF"></span>
+        </div>
+        <p class="idea">Una parete di piastrelle smaltate: ogni prodotto è una mattonella bianca, ogni
+          categoria una fascia di smalto pieno, e fra l'una e l'altra corre la fuga. Viene dal blocchetto
+          della spesa attaccato all'anta del frigo.</p>
+        <p class="note"><b>Cosa la rende forte</b>Chi ha chiesto il prodotto e il suo commento restano
+          scritti in corsivo, come a pennarello: la voce di una persona si distingue da quella dell'app.
+          Le icone sono disegnate apposta, una per categoria. Le statistiche hanno il totale al centro
+          della ruota e una barra per categoria.</p>
+        <p class="note rischio"><b>Dove può stancare</b>Il blu domina parecchio, ed è un colore freddo per
+          una cosa che parla di casa e di cena.</p>
+        <a class="open" href="cucina.html" target="_blank" rel="noopener">Guarda le tre schermate</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <img class="shot" src="anteprime/attrezzo.png" alt="Le tre schermate della direzione Tavola Timbrata" style="object-position: center 60%">
+      <div class="body">
+        <h2>Tavola Timbrata</h2>
+        <div class="palette">
+          <span class="chip" style="background:#000000"></span>
+          <span class="chip" style="background:#FFD400"></span>
+          <span class="chip" style="background:#1140DF"></span>
+          <span class="chip" style="background:#FFFFFF"></span>
+          <span class="chip" style="background:#D8DCDC"></span>
+        </div>
+        <p class="idea">Non un documento da guardare, ma una tavola di segnaletica da leggere in piedi,
+          a un braccio di distanza, con il carrello in mano. Spuntare un prodotto è timbrarlo: la riga
+          si riempie di nero e si abbassa.</p>
+        <p class="note"><b>Cosa la rende forte</b>È imbattibile sotto i neon e di fretta: nomi enormi,
+          bersagli grandissimi, nessun dubbio su cosa è già preso. Un solo carattere usato a quattro
+          larghezze diverse: la gerarchia nasce dalla proporzione, non dagli ornamenti.</p>
+        <p class="note rischio"><b>Dove può stancare</b>Nero e giallo sicurezza somigliano a un terminale
+          di magazzino più che a una cosa di famiglia, e sono anche la seconda combinazione più inflazionata
+          fra quelle che un'intelligenza artificiale produce da sola. Tua figlia potrebbe trovarla severa.</p>
+        <a class="open" href="attrezzo.html" target="_blank" rel="noopener">Guarda le tre schermate</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <img class="shot" src="anteprime/etichetta.png" alt="Le tre schermate della direzione Fronte Retro" style="object-position: center bottom">
+      <div class="body">
+        <h2>Fronte Retro</h2>
+        <div class="palette">
+          <span class="chip" style="background:#0B3C8D"></span>
+          <span class="chip" style="background:#D62B1F"></span>
+          <span class="chip" style="background:#157F4E"></span>
+          <span class="chip" style="background:#F3B800"></span>
+          <span class="chip" style="background:#FFFFFF"></span>
+        </div>
+        <p class="idea">La lista è il fronte della confezione: ogni prodotto è un'etichetta stampata su
+          carta bianca, con il suo codice a barre colorato sul bordo che dice la categoria. Le statistiche
+          sono il retro: la tabella dei valori, come quella nutrizionale.</p>
+        <p class="note"><b>Cosa la rende forte</b>È la più elegante delle quattro, e inconfondibilmente
+          italiana: viene dalla grafica delle confezioni di pasta e di passata. Gli articoli già presi
+          portano un timbro. La pagina delle statistiche dice più cose delle altre — media a spesa,
+          confronto col mese prima, prodotto più caro — senza diventare confusa.</p>
+        <p class="note rischio"><b>Dove può stancare</b>È più raffinata che immediata: il codice a barre
+          colorato è un codice da imparare, mentre una fascia col nome scritto si capisce al primo colpo.</p>
+        <a class="open" href="etichetta.html" target="_blank" rel="noopener">Guarda le tre schermate</a>
+      </div>
+    </article>
+
+  </div>
+
+  <section class="closing">
+    <h2>Come sceglierei io</h2>
+    <p><strong>Smalto e Magnete</strong>, con una correzione presa in prestito: i bersagli enormi di
+      Tavola Timbrata. Due ragioni concrete, non di gusto.</p>
+    <ul>
+      <li>È l'unica che distingue la voce delle persone da quella dell'app. Quando tua moglie scrive
+        «quella senza zucchero aggiunto», quel commento resta scritto a mano in mezzo alla lista: è
+        esattamente il motivo per cui questa app esiste invece di un messaggio su WhatsApp.</li>
+      <li>Sostituisce le emoji con icone disegnate. Le emoji cambiano faccia tra iPhone e Android,
+        e a quella dimensione si somigliano tutte.</li>
+    </ul>
+    <p>Se invece quando fai la spesa vai di fretta e la luce è pessima, <strong>Tavola Timbrata</strong>
+      è la scelta più onesta: brutta da ammirare, perfetta da usare.</p>
+    <p>Dimmi quale ti convince, anche a pezzi: posso prendere l'impianto di una e il modo di fare
+      le statistiche di un'altra.</p>
+  </section>
+</div>

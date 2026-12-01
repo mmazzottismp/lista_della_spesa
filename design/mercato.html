@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insegna e Cassetta — Lista Spesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#19271F;
+  --paper:#FFFFFF;
+  --calce:#EDF0E8;
+  --verde:#0E4A2D;
+  --rosso:#B82B22;
+  --blu:#1F5FA8;
+  --giallo:#F2C200;
+  --grigio:#6E7A71;
+
+  --r-frutta:#3F8F2E;
+  --r-pasta:#A85B14;
+  --r-latte:#E6A400;
+  --r-carne:#B82B22;
+  --r-pane:#7A4A22;
+  --r-colazione:#D1457F;
+  --r-bevande:#6B3FA0;
+  --r-casa:#1F5FA8;
+  --r-farmacia:#0E9183;
+  --r-surgelati:#4FB3D9;
+  --r-cura:#A52B7E;
+  --r-ferramenta:#4E6670;
+  --r-altro:#8A8F88;
+
+  --insegna:'Archivo','Arial Black','Helvetica Neue',system-ui,sans-serif;
+  --testo:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    repeating-linear-gradient(90deg,#E3E9DD 0 15px,#EFF3EA 15px 30px);
+  color:var(--ink);
+  font-family:var(--testo);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.ins{font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;text-transform:uppercase;letter-spacing:-0.005em;line-height:.95}
+
+/* ---------- presentazione ---------- */
+.intro{max-width:1240px;margin:0 auto;padding:56px 22px 10px}
+.targa{
+  display:inline-block;background:var(--verde);color:#fff;
+  padding:22px 30px 26px;box-shadow:12px 12px 0 var(--ink);
+}
+.targa .nome{font-size:clamp(38px,6vw,62px)}
+.targa .sotto{
+  font-family:var(--testo);font-weight:600;text-transform:none;letter-spacing:0;
+  font-size:15px;margin-top:12px;color:#BFE0CB
+}
+.righe{margin:40px 0 0;max-width:720px}
+.righe p{margin:0 0 12px;font-size:17.5px;line-height:1.5}
+.righe p:last-child{color:#44584C}
+
+.sez{margin-top:44px}
+.sez h2{
+  font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;
+  text-transform:uppercase;font-size:19px;margin:0 0 16px;letter-spacing:-0.005em
+}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{width:104px}
+.chip i{display:block;height:52px;border:2.5px solid var(--ink)}
+.chip b{display:block;font-size:13px;font-weight:600;margin-top:6px;line-height:1.25;min-height:2.5em}
+.chip s{display:block;font-size:12.5px;font-weight:500;color:#5C6D62;text-decoration:none}
+.chips.piccole .chip{width:88px}
+.chips.piccole .chip i{height:38px}
+
+.caratteri{display:flex;flex-wrap:wrap;gap:18px}
+.carattere{background:var(--paper);border:3px solid var(--ink);padding:20px 22px;flex:1 1 320px;max-width:520px}
+.carattere .campione{font-size:40px;margin-bottom:10px}
+.carattere .campione.t{font-family:var(--testo);font-weight:600;text-transform:none;font-size:30px;letter-spacing:0}
+.carattere .ruolo{font-size:15px;line-height:1.45}
+.carattere .ruolo b{font-weight:600}
+
+/* ---------- vetrina telefoni ---------- */
+.vetrina{
+  display:flex;gap:40px;align-items:flex-start;
+  padding:54px 22px 70px;max-width:1400px;margin:0 auto;
+  overflow-x:auto
+}
+.posto{flex:0 0 auto}
+.nomeschermo{
+  display:inline-block;background:var(--c);color:#fff;
+  font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;
+  text-transform:uppercase;font-size:22px;letter-spacing:-0.005em;
+  padding:9px 16px 11px;margin:0 0 18px 10px;box-shadow:7px 7px 0 var(--ink)
+}
+.telefono{background:var(--ink);padding:11px;border-radius:42px;width:412px}
+.schermo{
+  width:390px;height:800px;background:var(--paper);border-radius:32px;overflow:hidden;
+  display:flex;flex-direction:column
+}
+
+/* ---------- chrome app ---------- */
+.statusbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 22px 2px;color:#fff;font-size:13.5px;font-weight:600
+}
+.statusbar .segnale{display:flex;gap:4px;align-items:flex-end}
+.statusbar .segnale i{display:block;width:3.5px;background:#fff;border-radius:1px}
+.statusbar .batt{width:24px;height:12px;border:1.6px solid #fff;border-radius:3px;position:relative;margin-left:4px}
+.statusbar .batt::after{content:"";position:absolute;inset:1.6px;right:6px;background:#fff;border-radius:1px}
+
+.testata{background:var(--c);color:#fff;padding-bottom:16px}
+.testata .titolo{font-size:34px;padding:10px 20px 0}
+.testata .riga2{
+  padding:9px 20px 0;font-size:14.5px;font-weight:500;color:rgba(255,255,255,.82)
+}
+
+.corpo{flex:1;overflow-y:auto;background:var(--paper);scrollbar-width:none}
+.corpo::-webkit-scrollbar{width:0;height:0}
+.piede{border-top:3px solid var(--ink);background:var(--calce)}
+
+/* ---------- banda reparto ---------- */
+.reparto{
+  background:var(--cat);color:#fff;
+  font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;
+  text-transform:uppercase;letter-spacing:-0.005em;font-size:17px;
+  padding:9px 18px 11px;display:flex;justify-content:space-between;align-items:baseline
+}
+.reparto .n{font-size:15px;opacity:.85}
+.reparto.chiaro{color:var(--ink)}
+.reparto.chiaro .n{opacity:.6}
+.reparto.carrello{
+  color:var(--ink);
+  background:
+    repeating-linear-gradient(135deg,rgba(25,39,31,.16) 0 3px,transparent 3px 11px),
+    var(--calce);
+  border-top:3px solid var(--ink);border-bottom:1px solid rgba(25,39,31,.2)
+}
+
+/* ---------- riga prodotto ---------- */
+.riga{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:14px 18px 15px;min-height:72px;
+  border-bottom:1px solid rgba(25,39,31,.13);background:var(--paper)
+}
+.quadro{
+  flex:0 0 auto;width:42px;height:42px;border:3px solid var(--ink);border-radius:3px;
+  background:#fff;margin-top:2px;display:flex;align-items:center;justify-content:center
+}
+.quadro svg{width:26px;height:26px;display:block}
+.testo{flex:1;min-width:0}
+.nome{font-size:18.5px;font-weight:600;line-height:1.25}
+.qta{font-weight:500;color:#51635A}
+.meta{display:block;font-size:14px;color:#64756A;margin-top:3px;font-weight:500}
+.nota{
+  margin-top:8px;padding-left:11px;border-left:3px solid var(--cat,var(--ink));
+  font-size:14.5px;line-height:1.35;color:#2E3F34
+}
+.foto{flex:0 0 auto;width:52px;height:52px;border:2.5px solid var(--ink);border-radius:3px;overflow:hidden;margin-top:2px}
+.foto svg{display:block;width:100%;height:100%}
+
+.riga.presa{background:#F6F8F3}
+.riga.presa .quadro{background:var(--cat);border-color:var(--cat)}
+.riga.presa .nome{text-decoration:line-through;text-decoration-thickness:2px;color:#6A7B70}
+.riga.presa .meta{color:#8A998F}
+
+/* ---------- cerca / aggiungi ---------- */
+.cerca{display:flex;gap:10px;padding:14px 18px;border-bottom:3px solid var(--ink);background:var(--paper)}
+.campo{
+  flex:1;height:58px;border:3px solid var(--ink);border-radius:4px;background:#fff;
+  display:flex;align-items:center;gap:10px;padding:0 14px;font-size:17px;color:#6B7C71;font-weight:500
+}
+.campo svg{width:22px;height:22px;flex:0 0 auto}
+.piu{
+  width:58px;height:58px;background:var(--verde);border:3px solid var(--ink);border-radius:4px;
+  display:flex;align-items:center;justify-content:center
+}
+.piu svg{width:28px;height:28px}
+
+/* ---------- bottoni ---------- */
+.cta{
+  display:block;width:100%;border:0;border-radius:0;cursor:pointer;
+  font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;
+  text-transform:uppercase;letter-spacing:-0.005em;font-size:22px;padding:21px 16px 23px
+}
+.cta.verde{background:var(--verde);color:#fff}
+.cta.gialla{background:var(--giallo);color:var(--ink)}
+.conta{display:block;text-align:center;font-size:14.5px;font-weight:600;color:#4D5F54;padding:11px 0 10px}
+
+/* ---------- schermo 2 ---------- */
+.scheda{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid rgba(25,39,31,.13)}
+.scheda .et{font-size:13.5px;font-weight:600;color:#67786D;width:84px;flex:0 0 auto}
+.scheda .vl{font-size:17px;font-weight:600;flex:1}
+.scheda .cambia{
+  font-size:14px;font-weight:600;border:2.5px solid var(--ink);border-radius:3px;
+  padding:11px 14px;background:#fff
+}
+.avviso{
+  background:#FFF6DC;border-bottom:3px solid var(--ink);padding:13px 18px;
+  font-size:14.5px;line-height:1.4;font-weight:500
+}
+.prezzo{
+  flex:0 0 auto;min-width:104px;height:54px;border:3px solid var(--ink);border-radius:4px;
+  display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 12px;
+  font-family:var(--insegna);font-variation-settings:'wdth' 112,'wght' 800;font-weight:800;
+  font-size:22px;background:#FFE9A8
+}
+.prezzo.ok{background:#fff;border-color:var(--verde);box-shadow:inset 0 0 0 1.5px var(--verde)}
+.prezzo .eu{font-size:16px}
+.prezzo .spunta{width:19px;height:19px;margin-right:auto}
+.totale{background:var(--verde);color:#fff;display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px 18px}
+.totale .et{font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;text-transform:uppercase;font-size:19px}
+.totale .nu{font-family:var(--insegna);font-variation-settings:'wdth' 112,'wght' 800;font-weight:800;font-size:38px;line-height:1}
+
+/* ---------- schermo 3 ---------- */
+.linguette{display:flex;border-bottom:3px solid var(--ink)}
+.linguette span{
+  flex:1;text-align:center;padding:16px 4px 17px;font-size:16px;font-weight:600;
+  border-right:1px solid rgba(25,39,31,.18);background:#fff
+}
+.linguette span:last-child{border-right:0}
+.linguette span.on{background:var(--blu);color:#fff}
+.mese{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(25,39,31,.13)}
+.mese .freccia{width:48px;height:48px;border:2.5px solid var(--ink);border-radius:3px;background:#fff;display:flex;align-items:center;justify-content:center}
+.mese .freccia svg{width:22px;height:22px}
+.mese .lab{font-size:19px;font-weight:600}
+.somma{padding:22px 20px 18px;text-align:center}
+.somma .pre{font-size:15px;font-weight:600;color:#64756A}
+.somma .big{font-family:var(--insegna);font-variation-settings:'wdth' 112,'wght' 800;font-weight:800;font-size:60px;line-height:1;margin:6px 0 8px}
+.somma .conf{font-size:14.5px;font-weight:500;color:#64756A}
+.torta{display:flex;justify-content:center;padding:4px 0 20px}
+.torta svg{width:232px;height:232px}
+.voce{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(25,39,31,.12)}
+.voce .pastiglia{width:24px;height:24px;border:2.5px solid var(--ink);border-radius:2px;background:var(--cat);flex:0 0 auto}
+.voce .nm{flex:1;font-size:16.5px;font-weight:600}
+.voce .im{font-family:var(--insegna);font-variation-settings:'wdth' 112,'wght' 800;font-weight:800;font-size:19px}
+.voce .pc{width:46px;text-align:right;font-size:14px;font-weight:600;color:#6E7F74}
+
+.riordino{padding:16px 18px 26px;background:var(--calce)}
+.riordino .spiega{font-size:14.5px;line-height:1.45;color:#3B4D42;margin:0 0 14px}
+.esclusa{display:flex;align-items:center;gap:13px;background:#fff;border:2.5px solid var(--ink);border-radius:4px;padding:12px 14px}
+.esclusa .quadro{width:38px;height:38px;background:var(--grigio);border-color:var(--grigio);margin:0}
+.esclusa .tt{flex:1}
+.esclusa .t1{display:block;font-size:16px;font-weight:600;text-decoration:line-through;text-decoration-thickness:2px;color:#6A7B70}
+.esclusa .t2{display:block;font-size:13.5px;font-weight:500;color:#6E7F74;margin-top:3px}
+.esclusa .im{flex:0 0 auto;font-family:var(--insegna);font-variation-settings:'wdth' 112,'wght' 800;font-weight:800;font-size:18px;color:#6A7B70;text-decoration:line-through}
+.azzera{
+  margin-top:16px;width:100%;background:#fff;border:3px solid var(--rosso);color:var(--rosso);
+  font-family:var(--insegna);font-variation-settings:'wdth' 118,'wght' 800;font-weight:800;
+  text-transform:uppercase;font-size:19px;padding:18px 12px 20px;border-radius:4px
+}
+.azzera-nota{font-size:13.5px;line-height:1.45;color:#5C6D62;margin:10px 2px 0}
+
+@media (max-width:900px){
+  .targa{box-shadow:8px 8px 0 var(--ink)}
+}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <div class="targa">
+    <div class="nome ins">Insegna e Cassetta</div>
+    <div class="sotto">direzione visiva per Lista Spesa</div>
+  </div>
+
+  <div class="righe">
+    <p>Le categorie non sono etichette: sono banchi. Ognuno ha la sua insegna dipinta, una fascia di colore pieno da bordo a bordo, e quel colore resta identico dalla lista alla fetta della torta.</p>
+    <p>Viene dal mercato coperto: lettere grasse e larghe sopra il banco, cassette di legno impilate, cartellini del prezzo scritti grossi perché si leggano in piedi, da lontano, di fretta.</p>
+    <p>Niente emoji, niente schede, niente ombre sfumate: bande di colore, carta bianca, filetti d'inchiostro. L'audacia sta tutta nella tipografia da insegna, il resto sta zitto e si fa toccare.</p>
+  </div>
+
+  <div class="sez">
+    <h2>I colori di base</h2>
+    <div class="chips">
+      <div class="chip"><i style="background:#0E4A2D"></i><b>Verde bottega</b><s>#0E4A2D</s></div>
+      <div class="chip"><i style="background:#B82B22"></i><b>Rosso insegna</b><s>#B82B22</s></div>
+      <div class="chip"><i style="background:#1F5FA8"></i><b>Blu banco</b><s>#1F5FA8</s></div>
+      <div class="chip"><i style="background:#F2C200"></i><b>Giallo cartellino</b><s>#F2C200</s></div>
+      <div class="chip"><i style="background:#19271F"></i><b>Inchiostro</b><s>#19271F</s></div>
+      <div class="chip"><i style="background:#EDF0E8"></i><b>Calce</b><s>#EDF0E8</s></div>
+      <div class="chip"><i style="background:#FFFFFF"></i><b>Carta</b><s>#FFFFFF</s></div>
+    </div>
+  </div>
+
+  <div class="sez">
+    <h2>I colori dei reparti</h2>
+    <div class="chips piccole">
+      <div class="chip"><i style="background:#3F8F2E"></i><b>Frutta e verdura</b><s>#3F8F2E</s></div>
+      <div class="chip"><i style="background:#A85B14"></i><b>Pasta e riso</b><s>#A85B14</s></div>
+      <div class="chip"><i style="background:#E6A400"></i><b>Latticini e uova</b><s>#E6A400</s></div>
+      <div class="chip"><i style="background:#B82B22"></i><b>Carne e pesce</b><s>#B82B22</s></div>
+      <div class="chip"><i style="background:#7A4A22"></i><b>Pane e forno</b><s>#7A4A22</s></div>
+      <div class="chip"><i style="background:#D1457F"></i><b>Colazione e dolci</b><s>#D1457F</s></div>
+      <div class="chip"><i style="background:#6B3FA0"></i><b>Bevande</b><s>#6B3FA0</s></div>
+      <div class="chip"><i style="background:#1F5FA8"></i><b>Casa e pulizia</b><s>#1F5FA8</s></div>
+      <div class="chip"><i style="background:#0E9183"></i><b>Farmacia</b><s>#0E9183</s></div>
+      <div class="chip"><i style="background:#4FB3D9"></i><b>Surgelati</b><s>#4FB3D9</s></div>
+      <div class="chip"><i style="background:#A52B7E"></i><b>Cura persona</b><s>#A52B7E</s></div>
+      <div class="chip"><i style="background:#4E6670"></i><b>Ferramenta</b><s>#4E6670</s></div>
+      <div class="chip"><i style="background:#8A8F88"></i><b>Altro</b><s>#8A8F88</s></div>
+    </div>
+    <p style="max-width:720px;font-size:14.5px;line-height:1.5;color:#44584C;margin:16px 0 0">I tredici colori alternano apposta chiaro e scuro, così chi distingue male le tinte li separa comunque per quanto sono carichi; e nessun colore lavora mai da solo: nella lista porta scritto il nome del reparto, nella torta porta accanto nome e importo.</p>
+  </div>
+
+  <div class="sez">
+    <h2>I caratteri</h2>
+    <div class="caratteri">
+      <div class="carattere">
+        <div class="campione ins">Latticini e uova</div>
+        <div class="ruolo"><b>Archivo, largo 118, peso 800.</b> È l'insegna: nome dell'app, bande dei reparti, totali e cifre dei prezzi. Larga, non stretta: le insegne delle salumerie sono grasse e aperte, non compresse.</div>
+      </div>
+      <div class="carattere">
+        <div class="campione t">Passata di pomodoro, chiesta da mamma</div>
+        <div class="ruolo"><b>Instrument Sans, pesi 400–600.</b> È la voce del banco: nomi dei prodotti, quantità, chi ha chiesto cosa, i commenti. Parla piano e si legge a 18,5 px con il carrello in mano.</div>
+      </div>
+    </div>
+    <p style="max-width:720px;font-size:14.5px;line-height:1.5;color:#44584C;margin:18px 0 0">Le emoji di categoria sono state tolte: a 16 px sotto il neon si somigliano tutte, cambiano disegno tra iPhone e Android e litigano con i colori dei reparti. L'icona del reparto è la banda stessa.</p>
+  </div>
+</div>
+
+<div class="vetrina">
+
+  <!-- ================= SCHERMO 1 : LISTA ================= -->
+  <div class="posto">
+    <div class="nomeschermo" style="--c:var(--verde)">Lista</div>
+    <div class="telefono">
+      <div class="schermo">
+
+        <div class="testata" style="--c:var(--verde)">
+          <div class="statusbar">
+            <span>11:24</span>
+            <span class="segnale">
+              <i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i>
+              <span class="batt"></span>
+            </span>
+          </div>
+          <div class="titolo ins">Lista spesa</div>
+          <div class="riga2">martedì 1 dicembre &nbsp;&nbsp;11 da prendere</div>
+        </div>
+
+        <div class="cerca">
+          <div class="campo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#19271F" stroke-width="2.6"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21" stroke-linecap="round"/></svg>
+            Cerca o aggiungi
+          </div>
+          <div class="piu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg>
+          </div>
+        </div>
+
+        <div class="corpo">
+
+          <div class="reparto" style="--cat:var(--r-pasta)"><span>Pasta e riso</span><span class="n">3</span></div>
+
+          <div class="riga" style="--cat:var(--r-pasta)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Pasta integrale <span class="qta">2 confezioni</span></span>
+              <span class="meta">chiesta da Luca</span>
+            </span>
+          </div>
+
+          <div class="riga" style="--cat:var(--r-pasta)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Passata di pomodoro <span class="qta">3 bottiglie</span></span>
+              <span class="meta">chiesta da mamma</span>
+              <span class="nota">quella senza zucchero aggiunto</span>
+            </span>
+          </div>
+
+          <div class="riga" style="--cat:var(--r-pasta)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Riso Arborio <span class="qta">1 kg</span></span>
+              <span class="meta">chiesto da papà</span>
+            </span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-latte)"><span>Latticini e uova</span><span class="n">3</span></div>
+
+          <div class="riga" style="--cat:var(--r-latte)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Mozzarella <span class="qta">2 buste</span></span>
+              <span class="meta">chiesta da Luca</span>
+              <span class="nota">quelle da 125 g, non la grande</span>
+            </span>
+          </div>
+
+          <div class="riga" style="--cat:var(--r-latte)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Parmigiano <span class="qta">300 g</span></span>
+              <span class="meta">chiesto da papà</span>
+            </span>
+          </div>
+
+          <div class="riga" style="--cat:var(--r-latte)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Uova <span class="qta">6</span></span>
+              <span class="meta">chieste da Anna</span>
+            </span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-carne)"><span>Carne e pesce</span><span class="n">1</span></div>
+
+          <div class="riga" style="--cat:var(--r-carne)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Petto di pollo <span class="qta">600 g</span></span>
+              <span class="meta">chiesto da mamma</span>
+              <span class="nota">a fette sottili per le cotolette</span>
+            </span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-colazione)"><span>Colazione e dolci</span><span class="n">1</span></div>
+
+          <div class="riga" style="--cat:var(--r-colazione)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Caffè macinato <span class="qta">1 pacco</span></span>
+              <span class="meta">chiesto da papà</span>
+            </span>
+            <span class="foto">
+              <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#F0E4D6"/><path d="M12 9h24v31H12z" fill="#7A4A22"/><rect x="12" y="20" width="24" height="9" fill="#F2C200"/><circle cx="24" cy="24.5" r="3.2" fill="#7A4A22"/></svg>
+            </span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-casa)"><span>Casa e pulizia</span><span class="n">2</span></div>
+
+          <div class="riga" style="--cat:var(--r-casa)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Detersivo lavastoviglie <span class="qta">1 confezione</span></span>
+              <span class="meta">chiesto da mamma</span>
+            </span>
+            <span class="foto">
+              <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#DCE6F3"/><rect x="19" y="6" width="10" height="10" rx="2" fill="#15407A"/><rect x="12" y="15" width="24" height="28" rx="4" fill="#1F5FA8"/><rect x="15" y="24" width="18" height="10" fill="#fff"/></svg>
+            </span>
+          </div>
+
+          <div class="riga" style="--cat:var(--r-casa)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Carta igienica <span class="qta">12 rotoli</span></span>
+              <span class="meta">chiesta da papà</span>
+            </span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-farmacia)"><span>Farmacia</span><span class="n">1</span></div>
+
+          <div class="riga" style="--cat:var(--r-farmacia)">
+            <span class="quadro"></span>
+            <span class="testo">
+              <span class="nome">Cerotti <span class="qta">1 scatola</span></span>
+              <span class="meta">chiesti da Anna</span>
+              <span class="nota">quelli a dito, non i tondi</span>
+            </span>
+          </div>
+
+          <div class="reparto carrello"><span>Nel carrello</span><span class="n">4</span></div>
+
+          <div class="riga presa" style="--cat:var(--r-frutta)">
+            <span class="quadro"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg></span>
+            <span class="testo">
+              <span class="nome">Mele <span class="qta">1 kg</span></span>
+              <span class="meta">chieste da Anna</span>
+            </span>
+          </div>
+
+          <div class="riga presa" style="--cat:var(--r-frutta)">
+            <span class="quadro"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg></span>
+            <span class="testo">
+              <span class="nome">Zucchine <span class="qta">1 kg</span></span>
+              <span class="meta">chieste da mamma</span>
+            </span>
+          </div>
+
+          <div class="riga presa" style="--cat:var(--r-latte)">
+            <span class="quadro"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg></span>
+            <span class="testo">
+              <span class="nome">Yogurt greco <span class="qta">4 vasetti</span></span>
+              <span class="meta">chiesto da Anna</span>
+            </span>
+          </div>
+
+          <div class="riga presa" style="--cat:var(--r-pane)">
+            <span class="quadro"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg></span>
+            <span class="testo">
+              <span class="nome">Pane <span class="qta">1 kg</span></span>
+              <span class="meta">chiesto da papà</span>
+            </span>
+          </div>
+
+        </div>
+
+        <div class="piede">
+          <span class="conta">4 presi su 15</span>
+          <button class="cta verde">Chiudi la spesa</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCHERMO 2 : CHIUDI SPESA ================= -->
+  <div class="posto">
+    <div class="nomeschermo" style="--c:var(--rosso)">Chiudi spesa</div>
+    <div class="telefono">
+      <div class="schermo">
+
+        <div class="testata" style="--c:var(--rosso)">
+          <div class="statusbar">
+            <span>12:06</span>
+            <span class="segnale">
+              <i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i>
+              <span class="batt"></span>
+            </span>
+          </div>
+          <div class="titolo ins">Chiudi spesa</div>
+          <div class="riga2">15 prodotti nel carrello</div>
+        </div>
+
+        <div class="corpo">
+
+          <div class="scheda">
+            <span class="et">Negozio</span>
+            <span class="vl">Supermercato di via Piave</span>
+            <button class="cambia">cambia</button>
+          </div>
+
+          <div class="scheda">
+            <span class="et">Data</span>
+            <span class="vl">01/12/2026</span>
+            <button class="cambia">cambia</button>
+          </div>
+
+          <div class="scheda">
+            <span class="et">Scontrino</span>
+            <span class="foto" style="margin:0">
+              <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#EDF0E8"/><path d="M14 6h20v34l-3-2-3 2-3-2-3 2-3-2-3 2z" fill="#fff" stroke="#19271F" stroke-width="1.8"/><g stroke="#19271F" stroke-width="1.8" stroke-linecap="round"><path d="M18 14h12M18 19h12M18 24h8"/></g></svg>
+            </span>
+            <span class="vl" style="flex:1;font-size:15px;font-weight:500;color:#51635A">foto aggiunta</span>
+            <button class="cambia">rifai</button>
+          </div>
+
+          <div class="avviso">I prezzi su fondo giallo sono l'ultimo che hai pagato per quel prodotto. Toccali se oggi costava diverso.</div>
+
+          <div class="reparto" style="--cat:var(--r-frutta)"><span>Frutta e verdura</span><span class="n">2</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Mele <span class="qta">1 kg</span></span></span>
+            <span class="prezzo ok">
+              <svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="#0E4A2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg>
+              2,49<span class="eu">€</span>
+            </span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Zucchine <span class="qta">1 kg</span></span></span>
+            <span class="prezzo">2,35<span class="eu">€</span></span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-pasta)"><span>Pasta e riso</span><span class="n">3</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Pasta integrale <span class="qta">2 conf.</span></span></span>
+            <span class="prezzo ok">
+              <svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="#0E4A2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg>
+              2,58<span class="eu">€</span>
+            </span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Passata di pomodoro <span class="qta">3 bott.</span></span></span>
+            <span class="prezzo">3,27<span class="eu">€</span></span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Riso Arborio <span class="qta">1 kg</span></span></span>
+            <span class="prezzo">2,19<span class="eu">€</span></span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-latte)"><span>Latticini e uova</span><span class="n">4</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Mozzarella <span class="qta">2 buste</span></span></span>
+            <span class="prezzo">2,38<span class="eu">€</span></span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Parmigiano <span class="qta">300 g</span></span></span>
+            <span class="prezzo">6,45<span class="eu">€</span></span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Yogurt greco <span class="qta">4 vasetti</span></span></span>
+            <span class="prezzo">3,96<span class="eu">€</span></span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Uova <span class="qta">6</span></span></span>
+            <span class="prezzo">2,69<span class="eu">€</span></span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-carne)"><span>Carne e pesce</span><span class="n">1</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Petto di pollo <span class="qta">600 g</span></span></span>
+            <span class="prezzo ok">
+              <svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="#0E4A2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg>
+              7,14<span class="eu">€</span>
+            </span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-pane)"><span>Pane e forno</span><span class="n">1</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Pane <span class="qta">1 kg</span></span></span>
+            <span class="prezzo">3,80<span class="eu">€</span></span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-colazione)"><span>Colazione e dolci</span><span class="n">1</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Caffè macinato <span class="qta">1 pacco</span></span></span>
+            <span class="prezzo">4,69<span class="eu">€</span></span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-casa)"><span>Casa e pulizia</span><span class="n">2</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Detersivo lavastoviglie</span></span>
+            <span class="prezzo ok">
+              <svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="#0E4A2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg>
+              8,90<span class="eu">€</span>
+            </span>
+          </div>
+          <div class="riga">
+            <span class="testo"><span class="nome">Carta igienica <span class="qta">12 rotoli</span></span></span>
+            <span class="prezzo">6,49<span class="eu">€</span></span>
+          </div>
+
+          <div class="reparto" style="--cat:var(--r-farmacia)"><span>Farmacia</span><span class="n">1</span></div>
+
+          <div class="riga">
+            <span class="testo"><span class="nome">Cerotti <span class="qta">1 scatola</span></span></span>
+            <span class="prezzo">4,50<span class="eu">€</span></span>
+          </div>
+
+        </div>
+
+        <div class="piede" style="border-top:0">
+          <div class="totale">
+            <span class="et">Totale</span>
+            <span class="nu">63,88 €</span>
+          </div>
+          <button class="cta gialla">Salva la spesa</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCHERMO 3 : STATISTICHE ================= -->
+  <div class="posto">
+    <div class="nomeschermo" style="--c:var(--blu)">Statistiche</div>
+    <div class="telefono">
+      <div class="schermo">
+
+        <div class="testata" style="--c:var(--blu)">
+          <div class="statusbar">
+            <span>21:48</span>
+            <span class="segnale">
+              <i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i>
+              <span class="batt"></span>
+            </span>
+          </div>
+          <div class="titolo ins">Statistiche</div>
+          <div class="riga2">dove sono finiti i soldi</div>
+        </div>
+
+        <div class="corpo">
+
+          <div class="linguette">
+            <span class="on">Mese</span>
+            <span>3 mesi</span>
+            <span>Anno</span>
+          </div>
+
+          <div class="mese">
+            <button class="freccia"><svg viewBox="0 0 24 24" fill="none" stroke="#19271F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 L8 12 L15 19.5"/></svg></button>
+            <span class="lab">Novembre 2026</span>
+            <button class="freccia"><svg viewBox="0 0 24 24" fill="none" stroke="#19271F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 L16 12 L9 19.5"/></svg></button>
+          </div>
+
+          <div class="somma">
+            <div class="pre">In novembre avete speso</div>
+            <div class="big">387,40 €</div>
+            <div class="conf">in 22 spese, a ottobre erano 412,10 €</div>
+          </div>
+
+          <div class="torta">
+            <svg viewBox="0 0 200 200" role="img" aria-label="Torta della spesa di novembre divisa per reparto">
+              <g stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">
+                <path d="M100,100 L100,8 A92,92 0 0 1 187.83,72.62 Z" fill="#3F8F2E"/>
+                <path d="M100,100 L187.83,72.62 A92,92 0 0 1 160.19,169.57 Z" fill="#B82B22"/>
+                <path d="M100,100 L160.19,169.57 A92,92 0 0 1 84.60,190.70 Z" fill="#E6A400"/>
+                <path d="M100,100 L84.60,190.70 A92,92 0 0 1 30.85,160.68 Z" fill="#A85B14"/>
+                <path d="M100,100 L30.85,160.68 A92,92 0 0 1 8.37,108.21 Z" fill="#1F5FA8"/>
+                <path d="M100,100 L8.37,108.21 A92,92 0 0 1 14.92,65.00 Z" fill="#7A4A22"/>
+                <path d="M100,100 L14.92,65.00 A92,92 0 0 1 38.24,31.81 Z" fill="#D1457F"/>
+                <path d="M100,100 L38.24,31.81 A92,92 0 0 1 65.69,14.64 Z" fill="#6B3FA0"/>
+                <path d="M100,100 L65.69,14.64 A92,92 0 0 1 86.21,9.04 Z" fill="#0E9183"/>
+                <path d="M100,100 L86.21,9.04 A92,92 0 0 1 100,8 Z" fill="#8A8F88"/>
+              </g>
+              <g font-family="Archivo, Arial Black, sans-serif" font-weight="800" font-size="15" text-anchor="middle">
+                <text x="134" y="59" fill="#FFFFFF">20%</text>
+                <text x="156" y="121" fill="#FFFFFF">18%</text>
+                <text x="116" y="161" fill="#19271F">14%</text>
+                <text x="72" y="156" fill="#FFFFFF">11%</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="voce" style="--cat:var(--r-frutta)"><span class="pastiglia"></span><span class="nm">Frutta e verdura</span><span class="pc">20%</span><span class="im">78,20 €</span></div>
+          <div class="voce" style="--cat:var(--r-carne)"><span class="pastiglia"></span><span class="nm">Carne e pesce</span><span class="pc">18%</span><span class="im">71,50 €</span></div>
+          <div class="voce" style="--cat:var(--r-latte)"><span class="pastiglia"></span><span class="nm">Latticini e uova</span><span class="pc">14%</span><span class="im">54,30 €</span></div>
+          <div class="voce" style="--cat:var(--r-pasta)"><span class="pastiglia"></span><span class="nm">Pasta e riso</span><span class="pc">11%</span><span class="im">42,10 €</span></div>
+          <div class="voce" style="--cat:var(--r-casa)"><span class="pastiglia"></span><span class="nm">Casa e pulizia</span><span class="pc">10%</span><span class="im">38,90 €</span></div>
+          <div class="voce" style="--cat:var(--r-pane)"><span class="pastiglia"></span><span class="nm">Pane e forno</span><span class="pc">8%</span><span class="im">29,60 €</span></div>
+          <div class="voce" style="--cat:var(--r-colazione)"><span class="pastiglia"></span><span class="nm">Colazione e dolci</span><span class="pc">7%</span><span class="im">27,40 €</span></div>
+          <div class="voce" style="--cat:var(--r-bevande)"><span class="pastiglia"></span><span class="nm">Bevande</span><span class="pc">6%</span><span class="im">21,80 €</span></div>
+          <div class="voce" style="--cat:var(--r-farmacia)"><span class="pastiglia"></span><span class="nm">Farmacia</span><span class="pc">4%</span><span class="im">14,30 €</span></div>
+          <div class="voce" style="--cat:var(--r-altro)"><span class="pastiglia"></span><span class="nm">Altro</span><span class="pc">2%</span><span class="im">9,30 €</span></div>
+
+          <div class="reparto" style="--cat:var(--grigio)"><span>Rimetti a posto</span></div>
+
+          <div class="riordino">
+            <p class="spiega">Una spesa esclusa resta in archivio ma non conta nei totali. Togli la prova e le statistiche tornano vere, senza cancellare niente.</p>
+
+            <div class="esclusa">
+              <span class="quadro"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg></span>
+              <span class="tt">
+                <span class="t1">Spesa di prova</span>
+                <span class="t2">12/11/2026, fuori dai conti</span>
+              </span>
+              <span class="im">4,20 €</span>
+            </div>
+
+            <button class="azzera">Azzera le statistiche</button>
+            <p class="azzera-nota">Cancella tutte e 47 le spese registrate da marzo, i prezzi memorizzati e lo storico dei negozi. La lista di oggi resta. Prima di procedere viene chiesto di scrivere la parola azzera.</p>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

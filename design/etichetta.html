@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fronte Retro, direzione visiva per Lista Spesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* inchiostri base */
+  --carta:#FFFFFF;
+  --fondo:#E4E8EF;
+  --inchiostro:#10224A;
+  --blu:#0B3C8D;
+  --rosso:#D62B1F;
+  --verde:#157F4E;
+  --giallo:#F3B800;
+  --grigio:#68738D;
+  --linea:#CBD3E2;
+  --linea-forte:#10224A;
+  /* colori di categoria */
+  --c-frutta:#157F4E;
+  --c-pasta:#0B3C8D;
+  --c-latticini:#F3B800;
+  --c-carne:#D62B1F;
+  --c-casa:#0E8CA8;
+  --c-farmacia:#7A4FA8;
+  --c-colazione:#E0742A;
+  --c-bevande:#5C8CE6;
+  --c-pane:#A86A32;
+  --c-igiene:#D4559A;
+  --c-surgelati:#7E96A8;
+  --c-animali:#5E6B2E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#072A66;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px);
+  background-size:7px 7px;
+  color:#fff;
+  font-family:'Archivo',system-ui,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.condensata{font-family:'Archivo Narrow','Archivo',system-ui,sans-serif}
+.tab{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* ============ PRESENTAZIONE ============ */
+.intro{max-width:1250px;margin:0 auto;padding:46px 28px 30px}
+.marchio{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.marchio h1{
+  font-size:62px;line-height:.92;margin:0;font-weight:800;letter-spacing:-.025em;
+}
+.marchio .sotto{
+  font-family:'Archivo Narrow',sans-serif;font-weight:600;font-size:16px;color:#9FBDF0;padding-bottom:12px;
+}
+.intro .righe{
+  margin:22px 0 0;max-width:860px;display:grid;gap:7px;
+  font-size:16.5px;line-height:1.5;color:#E3ECFB;
+}
+.intro .righe b{color:#fff;font-weight:600}
+
+.tavolozza{display:flex;flex-wrap:wrap;gap:44px;margin-top:30px;align-items:flex-start}
+.gruppo{min-width:0}
+.gruppo > h2{
+  font-family:'Archivo Narrow',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:#8FB2EA;margin:0 0 10px;
+}
+.pastiglie{display:flex;flex-wrap:wrap;gap:8px}
+.past{width:92px}
+.past .campione{height:40px;border:1px solid rgba(255,255,255,.35)}
+.past .nome{font-size:11.5px;margin-top:5px;color:#DCE8FB;font-weight:600;line-height:1.2}
+.past .hex{font-size:11px;color:#8FB2EA;letter-spacing:.01em}
+.catlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 12px;max-width:430px}
+.catlist div{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#DCE8FB}
+.catlist i{width:15px;height:15px;flex:none;display:block}
+.font-nota{display:grid;gap:10px}
+.font-nota p{margin:0;font-size:13px;color:#C9DCF8;line-height:1.35}
+.font-nota strong{display:block;font-size:19px;color:#fff;font-weight:700;letter-spacing:-.01em}
+.font-nota .narrow strong{font-family:'Archivo Narrow',sans-serif;font-size:21px;letter-spacing:.01em}
+
+.scelte{
+  margin-top:28px;border-top:1px solid rgba(255,255,255,.25);padding-top:16px;
+  display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:26px;align-items:start;
+}
+.scelte p{margin:0;font-size:13px;line-height:1.45;color:#C9DCF8}
+.scelte p b{color:#fff;font-weight:700;font-family:'Archivo Narrow',sans-serif;
+  text-transform:uppercase;letter-spacing:.04em;font-size:12px;display:block;margin-bottom:3px}
+
+/* ============ TELEFONI ============ */
+.pista{overflow-x:auto;padding-bottom:10px}
+.fila{display:flex;gap:30px;width:max-content;margin:0 auto;padding:18px 28px 56px}
+.foglio{background:#fff;padding:14px 14px 16px;width:418px;margin:0;flex:none}
+.intestazione{display:flex;align-items:center;gap:9px;padding:0 1px 11px}
+.intestazione .titolo{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:15px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--inchiostro);
+}
+.barra-colore{display:flex;gap:2px;margin-left:auto}
+.barra-colore i{width:13px;height:13px;display:block}
+.schermo{
+  width:390px;height:800px;background:var(--fondo);overflow:hidden;position:relative;
+  display:flex;flex-direction:column;color:var(--inchiostro);
+}
+
+/* ---- barra app ---- */
+.barra{
+  background:var(--blu);color:#fff;height:46px;flex:none;display:flex;align-items:center;
+  padding:0 14px;gap:10px;
+}
+.barra .nome-app{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:15px;letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.barra .conteggio{
+  margin-left:auto;font-size:12.5px;font-weight:600;color:#CFE0FF;
+}
+.barra .indietro{
+  width:30px;height:30px;margin-left:-6px;display:grid;place-items:center;color:#fff;flex:none;
+}
+.codice{
+  height:22px;width:62px;margin-left:auto;
+  background-image:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 5px,transparent 5px 6px,#fff 6px 8px,transparent 8px 11px);
+  opacity:.85;
+}
+
+/* ---- testa ricerca ---- */
+.testa{flex:none;padding:12px 12px;background:var(--fondo);display:flex;gap:8px}
+.cerca{
+  flex:1;height:52px;background:#fff;border:2px solid var(--inchiostro);display:flex;align-items:center;
+  padding:0 12px;gap:9px;
+}
+.cerca input{
+  border:0;outline:0;font:500 16px/1 'Archivo',sans-serif;color:var(--inchiostro);width:100%;background:none;
+}
+.cerca input::placeholder{color:#8A94AC}
+.piu{
+  width:52px;height:52px;background:var(--blu);color:#fff;border:0;display:grid;place-items:center;flex:none;
+}
+
+/* ---- scorrimento ---- */
+.scorri{flex:1;overflow-y:auto;background:var(--fondo)}
+.scorri::-webkit-scrollbar{width:0}
+
+/* ---- banda categoria ---- */
+.banda{
+  display:flex;align-items:center;gap:8px;padding:7px 12px;color:#fff;background:var(--c);
+}
+.banda b{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.045em;
+  text-transform:uppercase;
+}
+.banda .q{margin-left:auto;font-size:11.5px;font-weight:600;opacity:.92;letter-spacing:.02em}
+
+/* ---- riga prodotto = etichetta ---- */
+.riga{display:flex;align-items:stretch;background:#fff;border-bottom:1px solid var(--linea);min-height:78px}
+.spina{
+  width:11px;flex:none;
+  background-image:repeating-linear-gradient(180deg,
+    var(--c) 0 3px,#fff 3px 5px,var(--c) 5px 9px,#fff 9px 10px,
+    var(--c) 10px 12px,#fff 12px 15px,var(--c) 15px 21px,#fff 21px 23px);
+}
+.spunta{width:54px;flex:none;display:grid;place-items:center}
+.casella{width:32px;height:32px;border:2.5px solid var(--inchiostro);background:#fff;display:grid;place-items:center}
+.corpo{flex:1;padding:11px 10px 11px 2px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.prodotto{font-size:18.5px;font-weight:600;line-height:1.12;letter-spacing:-.012em}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qta{
+  border:1.5px solid var(--inchiostro);padding:1px 5px 2px;font-family:'Archivo Narrow',sans-serif;
+  font-weight:700;font-size:12px;letter-spacing:.035em;text-transform:uppercase;line-height:1.25;
+}
+.chi{display:flex;align-items:center;gap:5px;font-size:13px;color:#4A5473;font-weight:500}
+.chi i{
+  width:19px;height:19px;background:var(--inchiostro);color:#fff;display:grid;place-items:center;
+  font-size:11px;font-weight:700;font-style:normal;line-height:1;
+}
+.nota{display:flex;align-items:center;gap:4px;color:var(--grigio);font-size:12.5px}
+.commento{
+  font-size:13px;color:#4A5473;line-height:1.3;border-left:3px solid var(--giallo);padding-left:7px;
+}
+.miniatura{
+  width:46px;height:46px;flex:none;align-self:center;margin-right:10px;border:1px solid var(--linea);overflow:hidden;
+}
+.miniatura svg{display:block;width:100%;height:100%}
+
+/* ---- cassetto carrello ---- */
+.cassetto{flex:none;background:#F1F4F9;border-top:2px solid var(--inchiostro)}
+.cassetto-testa{
+  background:var(--inchiostro);color:#fff;display:flex;align-items:center;gap:9px;padding:7px 12px;
+}
+.cassetto-testa b{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:13px;letter-spacing:.055em;text-transform:uppercase;
+}
+.cassetto-testa .pill{
+  background:var(--verde);padding:1px 7px;font-size:12px;font-weight:700;
+}
+.cassetto-testa .apri{margin-left:auto;font-size:11.5px;color:#A9BBDD}
+.presa{display:flex;align-items:center;min-height:47px;border-bottom:1px solid #DDE3EE;background:#F7F9FC}
+.presa:last-child{border-bottom:0}
+.presa .spina{
+  background-image:repeating-linear-gradient(180deg,#A9B3C7 0 3px,#F7F9FC 3px 5px,#A9B3C7 5px 9px,#F7F9FC 9px 10px,#A9B3C7 10px 12px,#F7F9FC 12px 15px);
+}
+.presa .testo{flex:1;padding:0 10px 0 12px;min-width:0}
+.presa .np{
+  font-size:15.5px;font-weight:500;color:#79839B;text-decoration:line-through;text-decoration-thickness:1.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.presa .sp{font-size:11.5px;color:#9AA3B8}
+.bollo{
+  width:42px;height:42px;border-radius:50%;border:2.5px solid var(--verde);color:var(--verde);
+  display:grid;place-items:center;transform:rotate(-9deg);margin-right:11px;flex:none;
+  box-shadow:inset 0 0 0 1.5px #fff, inset 0 0 0 3px rgba(21,127,78,.28);background:#fff;
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.07em;
+  text-transform:uppercase;text-align:center;line-height:1.05;
+}
+.bollo span{display:block;font-size:7.5px;letter-spacing:.02em;font-weight:600;opacity:.8}
+
+/* ---- fondo azione ---- */
+.fondo{flex:none;padding:10px 12px 12px;background:var(--fondo);border-top:1px solid var(--linea)}
+.azione{
+  width:100%;height:58px;background:var(--blu);color:#fff;border:0;display:flex;align-items:center;
+  justify-content:center;gap:10px;font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:18px;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.azione .n{background:rgba(255,255,255,.2);padding:2px 8px;font-size:14px;letter-spacing:.02em}
+.azione.verde{background:var(--verde)}
+
+/* ============ SCHERMATA 2 ============ */
+.scheda{
+  flex:none;background:#fff;border-bottom:2px solid var(--inchiostro);display:flex;
+}
+.campo{flex:1;padding:9px 12px;border-right:1px solid var(--linea)}
+.campo .et{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--grigio);
+}
+.campo .vl{font-size:16.5px;font-weight:600;margin-top:2px;letter-spacing:-.01em}
+.scontrino{width:86px;flex:none;padding:8px 10px;display:flex;align-items:center;justify-content:center}
+.scontrino .foto{width:54px;height:62px;border:1.5px solid var(--inchiostro);overflow:hidden;background:#fff}
+.scontrino svg{display:block;width:100%;height:100%}
+
+.rigap{display:flex;align-items:center;background:#fff;border-bottom:1px solid var(--linea);min-height:70px;padding-right:12px}
+.rigap .corpo2{flex:1;padding:9px 10px 9px 12px;min-width:0}
+.rigap .pn{font-size:16.5px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.rigap .pq{font-size:12.5px;color:var(--grigio);margin-top:3px}
+.prezzo{
+  width:104px;height:46px;flex:none;border:2px solid var(--inchiostro);background:#fff;display:flex;
+  align-items:center;justify-content:flex-end;gap:3px;padding:0 9px;font-size:18px;font-weight:700;
+}
+.prezzo i{font-style:normal;font-size:14px;color:var(--grigio);font-weight:600}
+.prezzo.attivo{border-color:var(--blu);box-shadow:0 0 0 2px rgba(11,60,141,.18)}
+.prezzo.attivo::after{content:'';width:2px;height:21px;background:var(--blu);margin-left:1px}
+.colonna-prezzo{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.ultimo{font-size:10.5px;color:var(--grigio);letter-spacing:.01em}
+.ultimo b{color:var(--rosso);font-weight:700}
+
+.totale{
+  flex:none;background:var(--inchiostro);color:#fff;display:flex;align-items:center;padding:0 14px;height:66px;gap:10px;
+}
+.totale .et{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:14px;letter-spacing:.07em;text-transform:uppercase;
+}
+.totale .et span{display:block;font-size:11px;letter-spacing:.02em;color:#9FB4DC;text-transform:none;font-weight:600}
+.totale .cifra{margin-left:auto;font-size:32px;font-weight:800;letter-spacing:-.025em}
+.totale .cifra i{font-style:normal;font-size:19px;font-weight:600;color:#AFC3E8;margin-left:2px}
+
+/* ============ SCHERMATA 3 ============ */
+.periodo{flex:none;background:#fff;border-bottom:1px solid var(--linea);padding:10px 12px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper .frec{width:38px;height:38px;border:1.5px solid var(--linea);display:grid;place-items:center;color:var(--inchiostro);background:#fff}
+.stepper .mese{flex:1;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.015em}
+.segmenti{display:flex;margin-top:9px;border:1.5px solid var(--inchiostro)}
+.segmenti span{
+  flex:1;text-align:center;padding:8px 0;font-family:'Archivo Narrow',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:.04em;text-transform:uppercase;border-right:1.5px solid var(--inchiostro);
+}
+.segmenti span:last-child{border-right:0}
+.segmenti span.on{background:var(--inchiostro);color:#fff}
+
+.blocco-torta{flex:none;background:#fff;border-bottom:2px solid var(--inchiostro);padding:10px 12px 12px;display:flex;align-items:center;gap:12px}
+.torta{width:154px;height:154px;flex:none}
+.torta .t-big{font:800 23px 'Archivo',sans-serif;fill:var(--inchiostro);font-variant-numeric:tabular-nums}
+.torta .t-small{font:700 10px 'Archivo Narrow',sans-serif;fill:#68738D;letter-spacing:.05em}
+.sintesi{flex:1;min-width:0;display:grid;gap:10px}
+.sintesi .voce .e{
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--grigio);
+}
+.sintesi .voce .v{font-size:19px;font-weight:700;letter-spacing:-.015em;margin-top:1px}
+.sintesi .voce .v.giu{color:var(--verde)}
+
+.tabella{background:#fff;border-bottom:3px solid var(--inchiostro)}
+.tab-testa{
+  display:flex;align-items:flex-end;padding:8px 12px 5px;border-bottom:3px solid var(--inchiostro);
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:11px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--inchiostro);
+}
+.tab-testa .c2{margin-left:auto;width:74px;text-align:right}
+.tab-testa .c3{width:52px;text-align:right}
+.tab-riga{display:flex;align-items:center;padding:0 12px;height:31px;border-bottom:1px solid var(--linea);font-size:14.5px}
+.tab-riga i{width:15px;height:15px;flex:none;margin-right:9px;background:var(--c)}
+.tab-riga .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-riga .c2{margin-left:auto;width:74px;text-align:right;font-weight:700}
+.tab-riga .c3{width:52px;text-align:right;color:var(--grigio);font-size:13px;font-weight:600}
+.tab-riga.somma{font-weight:800;border-bottom:0;border-top:3px solid var(--inchiostro);height:38px;font-size:16px}
+.tab-riga.somma .c2{font-size:18px}
+.diag{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.65) 0 2px,transparent 2px 5px)}
+.oriz{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.65) 0 2px,transparent 2px 5px)}
+.punti{background-image:radial-gradient(rgba(255,255,255,.8) 1.1px,transparent 1.2px);background-size:5px 5px}
+
+.pannello{margin:14px 12px 18px;border:2px solid var(--rosso);background:#fff}
+.pannello h3{
+  margin:0;background:var(--rosso);color:#fff;padding:7px 11px;
+  font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:13px;letter-spacing:.055em;text-transform:uppercase;
+}
+.pannello .spiega{padding:9px 11px 2px;font-size:13px;color:#4A5473;line-height:1.35}
+.opz{display:flex;align-items:center;gap:11px;padding:11px;border-top:1px solid var(--linea);min-height:62px}
+.opz .ico{width:38px;height:38px;flex:none;border:1.5px solid var(--inchiostro);display:grid;place-items:center;color:var(--inchiostro)}
+.opz .ico.r{border-color:var(--rosso);color:var(--rosso)}
+.opz .tt{flex:1;min-width:0}
+.opz .tt b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.opz .tt span{display:block;font-size:12.5px;color:var(--grigio);line-height:1.3;margin-top:2px}
+.opz .vai{color:var(--grigio);flex:none}
+
+@media (max-width:760px){
+  .marchio h1{font-size:40px}
+  .catlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <div class="marchio">
+    <h1>Fronte Retro</h1>
+    <div class="sotto">direzione visiva per Lista Spesa</div>
+  </div>
+
+  <div class="righe">
+    <div>La lista è il <b>fronte della confezione</b>: ogni prodotto è un'etichetta stampata su carta bianca, con il suo codice a barre colorato sul bordo sinistro che dice la categoria da mezzo metro di distanza.</div>
+    <div>Le statistiche sono il <b>retro</b>: la tabella dei valori come quella nutrizionale, filetto spesso sopra e sotto, numeri incolonnati, e la torta stampata a dieci inchiostri.</div>
+    <div>Viene dalla grafica delle confezioni italiane di pasta e di passata: blu tipografico, rosso pomodoro, bollo di qualità verde, angoli vivi, nessuna ombra. Inchiostro su carta, non interfaccia su schermo.</div>
+  </div>
+
+  <div class="tavolozza">
+    <div class="gruppo">
+      <h2>Inchiostri</h2>
+      <div class="pastiglie">
+        <div class="past"><div class="campione" style="background:#0B3C8D"></div><div class="nome">Blu tipografico</div><div class="hex tab">#0B3C8D</div></div>
+        <div class="past"><div class="campione" style="background:#10224A"></div><div class="nome">Nero stampa</div><div class="hex tab">#10224A</div></div>
+        <div class="past"><div class="campione" style="background:#D62B1F"></div><div class="nome">Rosso pomodoro</div><div class="hex tab">#D62B1F</div></div>
+        <div class="past"><div class="campione" style="background:#157F4E"></div><div class="nome">Verde bollo</div><div class="hex tab">#157F4E</div></div>
+        <div class="past"><div class="campione" style="background:#F3B800"></div><div class="nome">Giallo grano</div><div class="hex tab">#F3B800</div></div>
+        <div class="past"><div class="campione" style="background:#E4E8EF"></div><div class="nome">Grigio stampa</div><div class="hex tab">#E4E8EF</div></div>
+        <div class="past"><div class="campione" style="background:#FFFFFF"></div><div class="nome">Carta</div><div class="hex tab">#FFFFFF</div></div>
+      </div>
+    </div>
+
+    <div class="gruppo">
+      <h2>Dodici categorie, dodici inchiostri</h2>
+      <div class="catlist">
+        <div><i style="background:#157F4E"></i>Frutta e verdura</div>
+        <div><i style="background:#0B3C8D"></i>Pasta e riso</div>
+        <div><i style="background:#F3B800" class="diag"></i>Latticini</div>
+        <div><i style="background:#D62B1F"></i>Carne e pesce</div>
+        <div><i style="background:#0E8CA8" class="oriz"></i>Casa e pulizia</div>
+        <div><i style="background:#E0742A"></i>Colazione</div>
+        <div><i style="background:#5C8CE6" class="punti"></i>Bevande</div>
+        <div><i style="background:#A86A32" class="diag"></i>Pane e forno</div>
+        <div><i style="background:#7A4FA8"></i>Farmacia</div>
+        <div><i style="background:#D4559A"></i>Igiene persona</div>
+        <div><i style="background:#7E96A8" class="oriz"></i>Surgelati</div>
+        <div><i style="background:#5E6B2E"></i>Animali</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="scelte">
+    <div class="font-nota">
+      <p><strong>Archivo</strong>Nomi dei prodotti, prezzi e totali. Grottesca da stampa, cifre incolonnate: nitida a 11px, regge a 32px.</p>
+      <p class="narrow"><strong>Archivo Narrow</strong>Bande di categoria, etichette dei campi, bolli e pulsanti. Tiene le maiuscole senza rubare larghezza al nome del prodotto.</p>
+    </div>
+    <p><b>Emoji abbandonate</b>Rendono diverso su iPhone e Android, sono ambigue a mezzo metro sotto il neon e litigano con una tipografia da stampa. Al loro posto la spina a codice a barre colorata: 11px per tutta l'altezza della riga, si legge anche di sbieco.</p>
+    <p><b>Pollice, non puntatore</b>Riga prodotto alta 78px, tutta toccabile; casella di spunta 32px dentro un bersaglio da 54px; pulsante di chiusura 58px. Il carrello è un cassetto sempre visibile in fondo: si sa cosa è già preso senza scorrere.</p>
+    <p><b>Schermi larghi</b>La colonna resta larga 390px e si centra, le bande di categoria vanno a tutta larghezza e la torta si affianca alla tabella invece di starci sopra. Nessun impaginato a schede.</p>
+  </div>
+</header>
+
+<div class="pista">
+<section class="fila">
+
+<!-- =================== 1. LISTA =================== -->
+<figure class="foglio">
+  <figcaption class="intestazione">
+    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#10224A" stroke-width="1.2"/><path d="M10 0v20M0 10h20" stroke="#10224A" stroke-width="1"/></svg>
+    <span class="titolo">Lista</span>
+    <span class="barra-colore"><i style="background:#0E8CA8"></i><i style="background:#D4559A"></i><i style="background:#F3B800"></i><i style="background:#10224A"></i></span>
+  </figcaption>
+
+  <div class="schermo">
+    <div class="barra">
+      <span class="nome-app">Lista spesa</span>
+      <span class="codice"></span>
+      <span class="conteggio">7 da prendere</span>
+    </div>
+
+    <div class="testa">
+      <label class="cerca">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#68738D" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Cerca o aggiungi" aria-label="Cerca o aggiungi un prodotto">
+      </label>
+      <button class="piu" aria-label="Aggiungi">
+        <svg width="26" height="26" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <div class="scorri">
+
+      <div class="banda" style="--c:var(--c-frutta)"><b>Frutta e verdura</b><span class="q">1 articolo</span></div>
+      <div class="riga" style="--c:var(--c-frutta)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Mele Golden</div>
+          <div class="meta">
+            <span class="qta tab">1 kg</span>
+            <span class="chi"><i>A</i>Anna</span>
+          </div>
+          <div class="commento">Non quelle verdi, le gialle grandi</div>
+        </div>
+      </div>
+
+      <div class="banda" style="--c:var(--c-pasta)"><b>Pasta e riso</b><span class="q">2 articoli</span></div>
+      <div class="riga" style="--c:var(--c-pasta)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Pasta integrale</div>
+          <div class="meta">
+            <span class="qta tab">2 conf.</span>
+            <span class="chi"><i>L</i>Luca</span>
+            <span class="nota">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 4H4v12h4v4l5-4h7z" stroke-linejoin="round"/></svg>
+              penne
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="riga" style="--c:var(--c-pasta)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Passata di pomodoro</div>
+          <div class="meta">
+            <span class="qta tab">3 bottiglie</span>
+            <span class="chi"><i>P</i>papà</span>
+          </div>
+        </div>
+        <span class="miniatura">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#F1F3F7"/><rect x="16" y="9" width="16" height="30" fill="#D62B1F"/><rect x="19" y="4" width="10" height="6" fill="#9E1F16"/><rect x="16" y="19" width="16" height="11" fill="#fff"/><rect x="18" y="22" width="12" height="2" fill="#D62B1F"/><rect x="18" y="26" width="8" height="1.6" fill="#68738D"/></svg>
+        </span>
+      </div>
+
+      <div class="banda" style="--c:var(--c-latticini)"><b>Latticini</b><span class="q">1 articolo</span></div>
+      <div class="riga" style="--c:var(--c-latticini)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Yogurt greco</div>
+          <div class="meta">
+            <span class="qta tab">4 vasetti</span>
+            <span class="chi"><i>L</i>Luca</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="banda" style="--c:var(--c-carne)"><b>Carne e pesce</b><span class="q">1 articolo</span></div>
+      <div class="riga" style="--c:var(--c-carne)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Petto di pollo</div>
+          <div class="meta">
+            <span class="qta tab">600 g</span>
+            <span class="chi"><i>P</i>papà</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="banda" style="--c:var(--c-casa)"><b>Casa e pulizia</b><span class="q">1 articolo</span></div>
+      <div class="riga" style="--c:var(--c-casa)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Detersivo lavastoviglie</div>
+          <div class="meta">
+            <span class="qta tab">1 conf.</span>
+            <span class="chi"><i>P</i>papà</span>
+          </div>
+          <div class="commento">Quello in pastiglie, non il gel</div>
+        </div>
+      </div>
+
+      <div class="banda" style="--c:var(--c-farmacia)"><b>Farmacia</b><span class="q">1 articolo</span></div>
+      <div class="riga" style="--c:var(--c-farmacia)">
+        <span class="spina"></span>
+        <span class="spunta"><span class="casella"></span></span>
+        <div class="corpo">
+          <div class="prodotto">Cerotti</div>
+          <div class="meta">
+            <span class="qta tab">1 conf.</span>
+            <span class="chi"><i>A</i>Anna</span>
+            <span class="nota">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 4H4v12h4v4l5-4h7z" stroke-linejoin="round"/></svg>
+              impermeabili
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:16px 12px 26px;font-size:12.5px;color:#68738D">Fine della lista. Tocca un prodotto per spostarlo nel carrello.</div>
+    </div>
+
+    <div class="cassetto">
+      <div class="cassetto-testa">
+        <b>Nel carrello</b><span class="pill tab">3</span>
+        <span class="apri">tocca per aprire</span>
+      </div>
+      <div class="presa">
+        <span class="spina"></span>
+        <div class="testo"><div class="np">Caffè macinato</div><div class="sp tab">2 conf., papà</div></div>
+        <span class="bollo">Preso<span>01/12</span></span>
+      </div>
+      <div class="presa">
+        <span class="spina"></span>
+        <div class="testo"><div class="np">Pane</div><div class="sp tab">500 g, Anna</div></div>
+        <span class="bollo">Preso<span>01/12</span></span>
+      </div>
+      <div class="presa">
+        <span class="spina"></span>
+        <div class="testo"><div class="np">Mozzarella</div><div class="sp tab">2 × 125 g, Anna</div></div>
+        <span class="bollo">Preso<span>01/12</span></span>
+      </div>
+    </div>
+
+    <div class="fondo">
+      <button class="azione">Chiudi spesa <span class="n tab">3</span></button>
+    </div>
+  </div>
+</figure>
+
+<!-- =================== 2. CHIUDI SPESA =================== -->
+<figure class="foglio">
+  <figcaption class="intestazione">
+    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#10224A" stroke-width="1.2"/><path d="M10 0v20M0 10h20" stroke="#10224A" stroke-width="1"/></svg>
+    <span class="titolo">Chiudi spesa</span>
+    <span class="barra-colore"><i style="background:#0E8CA8"></i><i style="background:#D4559A"></i><i style="background:#F3B800"></i><i style="background:#10224A"></i></span>
+  </figcaption>
+
+  <div class="schermo">
+    <div class="barra">
+      <span class="indietro">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </span>
+      <span class="nome-app">Chiudi spesa</span>
+      <span class="conteggio tab">14 articoli</span>
+    </div>
+
+    <div class="scheda">
+      <div class="campo">
+        <div class="et">Negozio</div>
+        <div class="vl">Coop Arsiè</div>
+      </div>
+      <div class="campo">
+        <div class="et">Data</div>
+        <div class="vl tab">01/12/2026</div>
+      </div>
+      <div class="scontrino">
+        <div class="foto">
+          <svg viewBox="0 0 54 62" aria-hidden="true">
+            <path d="M0 0h54v56l-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4z" fill="#fff"/>
+            <rect x="8" y="7" width="26" height="3" fill="#10224A"/>
+            <rect x="8" y="15" width="38" height="2" fill="#AEB8CC"/>
+            <rect x="8" y="21" width="30" height="2" fill="#AEB8CC"/>
+            <rect x="8" y="27" width="35" height="2" fill="#AEB8CC"/>
+            <rect x="8" y="33" width="24" height="2" fill="#AEB8CC"/>
+            <rect x="8" y="41" width="38" height="3" fill="#D62B1F"/>
+            <path d="M0 0h54v56l-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4z" fill="none" stroke="#CBD3E2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="scorri">
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Mele Golden</div><div class="pq tab">1 kg, Frutta e verdura</div></div>
+        <div class="colonna-prezzo">
+          <span class="prezzo tab">2,49 <i>€</i></span>
+        </div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Pasta integrale</div><div class="pq tab">2 conf., Pasta e riso</div></div>
+        <div class="colonna-prezzo">
+          <span class="prezzo tab attivo">2,78 <i>€</i></span>
+          <span class="ultimo tab">ultimo 2,58</span>
+        </div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Passata di pomodoro</div><div class="pq tab">3 bottiglie, Pasta e riso</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">3,57 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Yogurt greco</div><div class="pq tab">4 vasetti, Latticini</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">4,76 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Mozzarella</div><div class="pq tab">2 × 125 g, Latticini</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">2,38 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Petto di pollo</div><div class="pq tab">600 g, Carne e pesce</div></div>
+        <div class="colonna-prezzo">
+          <span class="prezzo tab">7,14 <i>€</i></span>
+          <span class="ultimo tab">ultimo <b>6,42</b></span>
+        </div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Detersivo lavastoviglie</div><div class="pq tab">1 conf., Casa e pulizia</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">8,90 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Cerotti</div><div class="pq tab">1 conf., Farmacia</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">3,95 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Caffè macinato</div><div class="pq tab">2 conf., Colazione</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">9,80 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Pane</div><div class="pq tab">500 g, Pane e forno</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">2,20 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Uova</div><div class="pq tab">6 pezzi, Latticini</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">2,69 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Olio extravergine</div><div class="pq tab">1 L, Casa e dispensa</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">7,90 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Biscotti frollini</div><div class="pq tab">1 conf., Colazione</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">2,45 <i>€</i></span></div>
+      </div>
+      <div class="rigap">
+        <div class="corpo2"><div class="pn">Acqua naturale</div><div class="pq tab">6 × 1,5 L, Bevande</div></div>
+        <div class="colonna-prezzo"><span class="prezzo tab">2,34 <i>€</i></span></div>
+      </div>
+      <div style="padding:16px 12px 26px;font-size:12.5px;color:#68738D">I prezzi arrivano dall'ultima volta che hai comprato lo stesso prodotto. Correggi solo quelli cambiati.</div>
+    </div>
+
+    <div class="totale">
+      <div class="et">Totale<span class="tab">14 articoli, Coop Arsiè</span></div>
+      <div class="cifra tab">63,35<i>€</i></div>
+    </div>
+
+    <div class="fondo">
+      <button class="azione verde">Salva la spesa</button>
+    </div>
+  </div>
+</figure>
+
+<!-- =================== 3. STATISTICHE =================== -->
+<figure class="foglio">
+  <figcaption class="intestazione">
+    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#10224A" stroke-width="1.2"/><path d="M10 0v20M0 10h20" stroke="#10224A" stroke-width="1"/></svg>
+    <span class="titolo">Statistiche</span>
+    <span class="barra-colore"><i style="background:#0E8CA8"></i><i style="background:#D4559A"></i><i style="background:#F3B800"></i><i style="background:#10224A"></i></span>
+  </figcaption>
+
+  <div class="schermo">
+    <div class="barra">
+      <span class="nome-app">Statistiche</span>
+      <span class="codice"></span>
+      <span class="conteggio tab">9 spese</span>
+    </div>
+
+    <div class="periodo">
+      <div class="stepper">
+        <span class="frec"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
+        <span class="mese">Novembre 2026</span>
+        <span class="frec"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+      </div>
+      <div class="segmenti"><span class="on">Mese</span><span>3 mesi</span><span>Anno</span></div>
+    </div>
+
+    <div class="scorri">
+      <div class="blocco-torta">
+        <svg class="torta" viewBox="0 0 180 180" role="img" aria-label="Ripartizione della spesa di novembre per categoria">
+          <defs>
+            <pattern id="pDiag" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="2.4" height="7" fill="#fff" opacity=".55"/>
+            </pattern>
+            <pattern id="pOriz" width="7" height="7" patternUnits="userSpaceOnUse">
+              <rect width="7" height="2.4" fill="#fff" opacity=".6"/>
+            </pattern>
+            <pattern id="pPunti" width="6" height="6" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.4" fill="#fff" opacity=".7"/>
+            </pattern>
+          </defs>
+          <g transform="rotate(-90 90 90)" fill="none" stroke-width="30">
+            <circle cx="90" cy="90" r="60" stroke="#157F4E" stroke-dasharray="74.6 302.4" stroke-dashoffset="0"/>
+            <circle cx="90" cy="90" r="60" stroke="#0B3C8D" stroke-dasharray="43.5 333.5" stroke-dashoffset="-76.12"/>
+            <circle cx="90" cy="90" r="60" stroke="#F3B800" stroke-dasharray="42.2 334.8" stroke-dashoffset="-121.17"/>
+            <circle cx="90" cy="90" r="60" stroke="url(#pDiag)" stroke-dasharray="42.2 334.8" stroke-dashoffset="-121.17"/>
+            <circle cx="90" cy="90" r="60" stroke="#D62B1F" stroke-dasharray="68.1 308.9" stroke-dashoffset="-164.86"/>
+            <circle cx="90" cy="90" r="60" stroke="#0E8CA8" stroke-dasharray="36.0 341.0" stroke-dashoffset="-234.45"/>
+            <circle cx="90" cy="90" r="60" stroke="url(#pOriz)" stroke-dasharray="36.0 341.0" stroke-dashoffset="-234.45"/>
+            <circle cx="90" cy="90" r="60" stroke="#E0742A" stroke-dasharray="30.7 346.3" stroke-dashoffset="-272.00"/>
+            <circle cx="90" cy="90" r="60" stroke="#5C8CE6" stroke-dasharray="26.1 350.9" stroke-dashoffset="-304.20"/>
+            <circle cx="90" cy="90" r="60" stroke="url(#pPunti)" stroke-dasharray="26.1 350.9" stroke-dashoffset="-304.20"/>
+            <circle cx="90" cy="90" r="60" stroke="#A86A32" stroke-dasharray="20.6 356.4" stroke-dashoffset="-331.83"/>
+            <circle cx="90" cy="90" r="60" stroke="url(#pDiag)" stroke-dasharray="20.6 356.4" stroke-dashoffset="-331.83"/>
+            <circle cx="90" cy="90" r="60" stroke="#7A4FA8" stroke-dasharray="12.9 364.1" stroke-dashoffset="-353.92"/>
+            <circle cx="90" cy="90" r="60" stroke="#D4559A" stroke-dasharray="7.2 369.8" stroke-dashoffset="-368.32"/>
+          </g>
+          <circle cx="90" cy="90" r="45.5" fill="#fff"/>
+          <text class="t-big" x="90" y="89" text-anchor="middle">387,40</text>
+          <text class="t-small" x="90" y="104" text-anchor="middle">EURO, NOVEMBRE</text>
+        </svg>
+        <div class="sintesi">
+          <div class="voce"><div class="e">Spesa media</div><div class="v tab">43,04 €</div></div>
+          <div class="voce"><div class="e">Ottobre</div><div class="v tab giu">25,40 € in meno</div></div>
+          <div class="voce"><div class="e">Prodotto più caro</div><div class="v" style="font-size:16px">Detersivo, 8,90 €</div></div>
+        </div>
+      </div>
+
+      <div class="tabella">
+        <div class="tab-testa">
+          <span>Categoria</span>
+          <span class="c2">Spesa</span>
+          <span class="c3">Quota</span>
+        </div>
+        <div class="tab-riga" style="--c:var(--c-frutta)"><i></i><span class="n">Frutta e verdura</span><span class="c2 tab">78,20 €</span><span class="c3 tab">20,2%</span></div>
+        <div class="tab-riga" style="--c:var(--c-pasta)"><i></i><span class="n">Pasta e riso</span><span class="c2 tab">46,30 €</span><span class="c3 tab">12,0%</span></div>
+        <div class="tab-riga" style="--c:var(--c-latticini)"><i class="diag"></i><span class="n">Latticini</span><span class="c2 tab">44,90 €</span><span class="c3 tab">11,6%</span></div>
+        <div class="tab-riga" style="--c:var(--c-carne)"><i></i><span class="n">Carne e pesce</span><span class="c2 tab">71,50 €</span><span class="c3 tab">18,5%</span></div>
+        <div class="tab-riga" style="--c:var(--c-casa)"><i class="oriz"></i><span class="n">Casa e pulizia</span><span class="c2 tab">38,60 €</span><span class="c3 tab">10,0%</span></div>
+        <div class="tab-riga" style="--c:var(--c-colazione)"><i></i><span class="n">Colazione e dolci</span><span class="c2 tab">33,10 €</span><span class="c3 tab">8,5%</span></div>
+        <div class="tab-riga" style="--c:var(--c-bevande)"><i class="punti"></i><span class="n">Bevande</span><span class="c2 tab">28,40 €</span><span class="c3 tab">7,3%</span></div>
+        <div class="tab-riga" style="--c:var(--c-pane)"><i class="diag"></i><span class="n">Pane e forno</span><span class="c2 tab">22,70 €</span><span class="c3 tab">5,9%</span></div>
+        <div class="tab-riga"><i style="background:linear-gradient(90deg,#7A4FA8 0 50%,#D4559A 50% 100%)"></i><span class="n">Altre 2 categorie</span><span class="c2 tab">23,70 €</span><span class="c3 tab">6,1%</span></div>
+        <div class="tab-riga somma"><span class="n">Totale novembre</span><span class="c2 tab">387,40 €</span><span class="c3 tab">100%</span></div>
+      </div>
+
+      <div class="pannello">
+        <h3>Correggi o azzera i dati</h3>
+        <div class="spiega">Hai inserito una prova? Scegli quanto cancellare. Ogni voce chiede conferma.</div>
+
+        <div class="opz">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20L20 4"/></svg>
+          </span>
+          <span class="tt"><b>Escludi una spesa</b><span>La togli dai conteggi senza cancellarla. Si rimette quando vuoi.</span></span>
+          <span class="vai"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+
+        <div class="opz">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg>
+          </span>
+          <span class="tt"><b>Azzera le statistiche</b><span>Cancella spese e prezzi storici. La lista e i prodotti restano.</span></span>
+          <span class="vai"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+
+        <div class="opz">
+          <span class="ico r">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+          </span>
+          <span class="tt"><b>Ricomincia da zero</b><span>Svuota tutto, anche i prodotti. Serve digitare AZZERA.</span></span>
+          <span class="vai"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+</section>
+</div>
+
+</body>
+</html>
