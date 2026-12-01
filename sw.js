@@ -1,7 +1,7 @@
 // Service worker: cache dell'app shell per apertura istantanea e offline.
 // I dati (Supabase) passano SEMPRE dalla rete: la verità sta sul server.
 // Ad ogni modifica dell'app va alzata la versione, così i telefoni si aggiornano.
-var CACHE_NAME = 'lista-spesa-v10';
+var CACHE_NAME = 'lista-spesa-v11';
 
 // File dell'app: senza uno di questi l'app non parte, quindi il precaricamento
 // deve riuscire per tutti (se fallisce, il service worker non si installa).
@@ -15,17 +15,18 @@ var SHELL = [
   './categorie.html',
   './account.html',
   './recupera.html',
-  './css/style.css?v=10',
-  './js/config.js?v=10',
-  './js/supabase-client.js?v=10',
-  './js/common.js?v=10',
-  './js/lista.js?v=10',
-  './js/spesa.js?v=10',
-  './js/catalogo.js?v=10',
-  './js/statistiche.js?v=10',
-  './js/categorie.js?v=10',
-  './js/account.js?v=10',
-  './js/recupera.js?v=10',
+  './css/style.css?v=11',
+  './js/config.js?v=11',
+  './js/supabase-client.js?v=11',
+  './js/common.js?v=11',
+  './js/notifiche.js?v=11',
+  './js/lista.js?v=11',
+  './js/spesa.js?v=11',
+  './js/catalogo.js?v=11',
+  './js/statistiche.js?v=11',
+  './js/categorie.js?v=11',
+  './js/account.js?v=11',
+  './js/recupera.js?v=11',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -148,6 +149,46 @@ self.addEventListener('fetch', function (event) {
           });
         });
       });
+    })
+  );
+});
+
+// ---- Notifiche in arrivo ----
+// Il messaggio lo prepara la funzione "notifica-lista" su Supabase: qui si
+// mostra e si aggiorna il pallino sull'icona con quanti prodotti mancano.
+self.addEventListener('push', function (event) {
+  var dati = { titolo: 'Lista della spesa', testo: 'Qualcosa di nuovo nella lista', quante: 0 };
+  if (event.data) {
+    try { dati = Object.assign(dati, event.data.json()); }
+    catch (e) { dati.testo = event.data.text(); }
+  }
+
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(dati.titolo, {
+      body: dati.testo,
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      tag: 'lista-spesa',          // una notifica sola, non una pila
+      renotify: true,
+      data: { url: './index.html' },
+    }),
+    ('setAppBadge' in navigator) && dati.quante > 0
+      ? navigator.setAppBadge(dati.quante)
+      : Promise.resolve(),
+  ]));
+});
+
+// Toccando la notifica si apre la lista, riusando la finestra già aperta
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (finestre) {
+      for (var i = 0; i < finestre.length; i++) {
+        if (finestre[i].url.indexOf('index.html') !== -1 && 'focus' in finestre[i]) {
+          return finestre[i].focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./index.html');
     })
   );
 });

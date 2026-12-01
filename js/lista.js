@@ -230,6 +230,10 @@
       inCart.forEach(function (item) { area.appendChild(rigaFor(item)); });
     }
 
+    // Il pallino sull'icona si spegne qui: la lista l'hai appena vista,
+    // tenerlo acceso sarebbe un avviso che non avvisa piu' di niente.
+    if (typeof azzeraPallino === 'function') azzeraPallino();
+
     // La barra di chiusura, con sotto lo spazio per non coprire l'ultima riga
     var oldFab = document.getElementById('fab-checkout');
     if (oldFab) oldFab.remove();

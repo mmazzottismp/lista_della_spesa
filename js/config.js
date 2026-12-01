@@ -15,4 +15,9 @@ const APP_CONFIG = {
   // (https://supabase.com/docs/guides/auth/auth-smtp). Con false, la pagina
   // "password dimenticata" spiega cosa fare invece di provarci e fallire.
   EMAIL_RECOVERY_ENABLED: false,
+
+  // Identifica questa app presso i servizi di notifica di Apple e Google.
+  // È pubblica per necessità: sta nel codice del sito. La metà privata
+  // vive solo fra i segreti di Supabase e non va messa qui.
+  VAPID_PUBLIC_KEY: 'BLqc-OuEnnH616ajLO4EM_qIpZ1k-90_2p48WWiNEc-vkH6GmopLIKWwTY0SBG0kOgfP31mA5QsBcs4rzUM3xvQ',
 };

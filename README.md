@@ -141,6 +141,46 @@ qualunque fornitore SMTP (Brevo, Resend, o la posta che già usi).
 Da quel momento il collegamento "Password dimenticata?" nella pagina d'accesso
 manda davvero il messaggio, e chi lo riceve sceglie la password nuova da solo.
 
+## Avvisi quando qualcuno aggiunge un prodotto
+
+Chi vuole riceverli li accende dal proprio telefono: tocca il **proprio nome**
+in alto a destra, poi **Accendi gli avvisi**. Da quel momento, quando un altro
+della famiglia aggiunge un prodotto alla lista, arriva la notifica e sull'icona
+compare il pallino con quanti prodotti mancano. Il pallino si spegne appena si
+apre la lista. Nessuno riceve avvisi per quello che aggiunge lui stesso.
+
+Su iPhone funzionano **solo se l'app è stata aggiunta alla schermata Home**:
+dal browser non arrivano, e l'app lo spiega al posto di mostrare un pulsante
+che non funzionerebbe.
+
+### Come si accende, una volta sola
+
+1. **SQL Editor**: lanciare [`aggiungi_notifiche.sql`](./aggiungi_notifiche.sql).
+2. **Edge Functions → Deploy a new function → Via Editor**: nome esatto
+   `notifica-lista`, e incollare il contenuto di
+   [`supabase/functions/notifica-lista/index.ts`](./supabase/functions/notifica-lista/index.ts).
+   Poi *Deploy function*.
+3. **Edge Functions → Secrets**, due segreti:
+   - `VAPID_KEYS` — il JSON con le due chiavi, su una riga sola
+   - `VAPID_SUBJECT` — un recapito, es. `mailto:tuo@indirizzo.it`
+4. **Database → Webhooks → Create a new hook**:
+   - Name `avvisa-la-famiglia`, Table `list_items`, Events **Insert**
+   - Type **Supabase Edge Functions**, Function `notifica-lista`
+
+La chiave pubblica corrispondente sta già in [`js/config.js`](./js/config.js):
+è pubblica per necessità, mentre quella privata vive solo fra i segreti di
+Supabase. Se un domani vanno rigenerate, ogni telefono dovrà riaccendere gli
+avvisi.
+
+### Se non arrivano
+
+- **Edge Functions → notifica-lista → Logs**: lì si vede se la funzione è stata
+  chiamata e quante notifiche ha spedito.
+- Un telefono che disinstalla l'app o revoca il permesso smette di rispondere:
+  la funzione se ne accorge e cancella da sola la sua registrazione.
+- Il piano gratuito include 500.000 chiamate al mese: per una famiglia non è
+  un limite che si possa sfiorare.
+
 ## Manutenzione
 
 - **Aggiornare l'app**: modificare i file, alzare `CACHE_NAME` in

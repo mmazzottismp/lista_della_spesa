@@ -109,7 +109,71 @@
       area.appendChild(esci);
       area.appendChild(el('p', { class: 'stats-sub', style: 'margin-top:8px' },
         'Uscendo dovrai reinserire email e password la prossima volta.'));
+
+      renderNotifiche(area, user);
     }
+  }
+
+
+  // ---- Notifiche ----
+  // Si accendono con un comando esplicito: su iPhone il permesso si puo'
+  // chiedere solo mentre il dito e' ancora sul pulsante, e solo se l'app
+  // e' stata aggiunta alla schermata Home.
+  async function renderNotifiche(area, user) {
+    var box = el('div', { class: 'stats-card', style: 'margin:22px 0 0' });
+    box.appendChild(el('h2', { class: 'card-title', text: 'Avvisi quando qualcuno aggiunge qualcosa' }));
+    area.appendChild(box);
+
+    var stato;
+    try {
+      stato = await statoNotifiche();
+    } catch (e) {
+      stato = { stato: 'non-supportate' };
+    }
+
+    if (stato.stato === 'non-supportate') {
+      box.appendChild(el('p', { class: 'stats-sub', text: 'Questo telefono non gestisce le notifiche.' }));
+      return;
+    }
+    if (stato.stato === 'serve-installare') {
+      box.appendChild(el('p', { class: 'stats-sub',
+        text: "Per ricevere gli avvisi su iPhone, aggiungi prima l'app alla schermata Home: tasto Condividi, poi Aggiungi alla schermata Home. Poi torna qui." }));
+      return;
+    }
+    if (stato.stato === 'negato') {
+      box.appendChild(el('p', { class: 'stats-sub',
+        text: 'Gli avvisi sono stati bloccati per questa app. Si riattivano dalle impostazioni del telefono, alla voce Notifiche.' }));
+      return;
+    }
+
+    var accese = stato.stato === 'accese';
+    var btn = el('button', {
+      class: 'btn' + (accese ? ' btn-secondary' : ''),
+      text: accese ? 'Spegni gli avvisi' : 'Accendi gli avvisi',
+    });
+    box.appendChild(btn);
+    box.appendChild(el('p', { class: 'stats-sub', style: 'margin-top:8px',
+      text: accese
+        ? "Ricevi un avviso quando un altro della famiglia aggiunge un prodotto, con il pallino sull'icona."
+        : 'Ti avvisano quando un altro della famiglia aggiunge un prodotto. Non ricevi avvisi per quello che aggiungi tu.' }));
+
+    btn.addEventListener('click', async function () {
+      busy(btn, true);
+      try {
+        if (accese) {
+          await spegniNotifiche();
+          toast('Avvisi spenti');
+        } else {
+          await accendiNotifiche(user.id);
+          toast('Avvisi accesi');
+        }
+        box.remove();
+        await renderNotifiche(area, user);
+      } catch (e) {
+        toast('Non è stato possibile: ' + (e.message || e), true);
+        busy(btn, false);
+      }
+    });
   }
 
   init();
