@@ -1,7 +1,7 @@
 // Service worker: cache dell'app shell per apertura istantanea e offline.
 // I dati (Supabase) passano SEMPRE dalla rete: la verità sta sul server.
 // Ad ogni modifica dell'app va alzata la versione, così i telefoni si aggiornano.
-var CACHE_NAME = 'lista-spesa-v6';
+var CACHE_NAME = 'lista-spesa-v7';
 
 // File dell'app: senza uno di questi l'app non parte, quindi il precaricamento
 // deve riuscire per tutti (se fallisce, il service worker non si installa).
@@ -15,17 +15,17 @@ var SHELL = [
   './categorie.html',
   './account.html',
   './recupera.html',
-  './css/style.css',
-  './js/config.js',
-  './js/supabase-client.js',
-  './js/common.js',
-  './js/lista.js',
-  './js/spesa.js',
-  './js/catalogo.js',
-  './js/statistiche.js',
-  './js/categorie.js',
-  './js/account.js',
-  './js/recupera.js',
+  './css/style.css?v=7',
+  './js/config.js?v=7',
+  './js/supabase-client.js?v=7',
+  './js/common.js?v=7',
+  './js/lista.js?v=7',
+  './js/spesa.js?v=7',
+  './js/catalogo.js?v=7',
+  './js/statistiche.js?v=7',
+  './js/categorie.js?v=7',
+  './js/account.js?v=7',
+  './js/recupera.js?v=7',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -46,11 +46,17 @@ var CDN = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      var shell = cache.addAll(SHELL);
+      // cache: 'reload' è indispensabile: senza, il precaricamento passa dalla
+      // memoria del browser e può salvare file vecchi. Il risultato è il
+      // peggiore possibile — stile nuovo e programma vecchio insieme, con la
+      // pagina che si scompone.
+      var shell = cache.addAll(SHELL.map(function (u) {
+        return new Request(u, { cache: 'reload' });
+      }));
       // I CDN non devono far fallire l'installazione: se uno non risponde,
       // l'app resta usabile online e la libreria si caricherà più avanti.
       var cdn = Promise.allSettled(CDN.map(function (url) {
-        return fetch(new Request(url, { mode: 'cors', credentials: 'omit' }))
+        return fetch(new Request(url, { mode: 'cors', credentials: 'omit', cache: 'reload' }))
           .then(function (res) {
             if (res && res.ok) return cache.put(url, res);
           });
