@@ -27,19 +27,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Ping Supabase (query leggera sulle categorie)
+      # Tre letture su tabelle diverse, non una: la documentazione Supabase
+      # parla di "poche richieste al giorno" per considerare attivo un
+      # progetto, e una sola chiamata sta sul confine. Tre costano uguale.
+      - name: Ping Supabase (tre letture leggere)
         id: ping
         run: |
-          http_code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/categories?select=id&limit=1")
-          echo "Risposta Supabase: HTTP $http_code"
-          # 200 = ok. Qualunque risposta del database conta come attività e
-          # scongiura la pausa, ma un codice diverso segnala che qualcosa non
-          # va (chiave sbagliata, progetto spostato) e va visto.
-          if [ "$http_code" != "200" ]; then
-            echo "::error::Il ping a Supabase ha risposto $http_code (atteso 200). Controllare SUPABASE_URL e SUPABASE_KEY nei secret."
+          fallite=0
+          for tabella in categories products trips; do
+            http_code=$(curl -s -o /dev/null -w "%{http_code}" \
+              -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+              -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}" \
+              "${{ secrets.SUPABASE_URL }}/rest/v1/$tabella?select=id&limit=1")
+            echo "$tabella: HTTP $http_code"
+            if [ "$http_code" != "200" ]; then
+              fallite=$((fallite + 1))
+            fi
+            sleep 2
+          done
+          # Qualunque risposta del database conta come attività e scongiura la
+          # pausa, ma un codice diverso da 200 segnala che qualcosa non va
+          # (chiave sbagliata, progetto spostato, tabella rinominata).
+          if [ "$fallite" -gt 0 ]; then
+            echo "::error::$fallite letture su 3 non hanno risposto 200. Controllare SUPABASE_URL e SUPABASE_KEY nei secret, e che le tabelle esistano."
             exit 1
           fi
 
