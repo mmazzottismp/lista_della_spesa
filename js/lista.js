@@ -103,37 +103,94 @@
       testo.appendChild(el('span', { class: 'meta', text: '📷 con foto' }));
     }
 
-    var riga = el('button', {
+    // La riga è una fila: la parte larga spunta, il cestino a destra toglie.
+    // Sono due bersagli separati, nessuno dei due nascosto dietro un gesto.
+    var riga = el('div', {
       class: 'riga' + (inCart ? ' presa' : ''),
-      type: 'button',
       style: '--cat:' + cat.color,
       dataset: { itemId: String(item.id) },
+    });
+
+    var zonaSpunta = el('button', {
+      class: 'zona-spunta',
+      type: 'button',
+      'aria-label': (inCart ? 'Rimetti in lista ' : 'Segna come preso ') + product.name,
       onclick: function () { toggleItem(item, riga); },
-      oncontextmenu: function (ev) { ev.preventDefault(); openDetailModal(item); },
     },
       el('span', { class: 'quadro', text: inCart ? '✓' : '' }),
       testo
     );
 
-    // Pressione prolungata: apre il dettaglio con commento, foto e rimozione
-    var timer = null;
-    riga.addEventListener('pointerdown', function () {
-      timer = setTimeout(function () {
-        timer = null;
+    var cestino = el('button', {
+      class: 'cestino',
+      type: 'button',
+      'aria-label': 'Togli ' + product.name + ' dalla lista',
+      title: 'Togli dalla lista',
+      text: '🗑',
+      onclick: function () { chiediConferma(item, riga); },
+    });
+
+    riga.appendChild(zonaSpunta);
+    riga.appendChild(cestino);
+
+    // Scorciatoia per chi la trova: apre il dettaglio con la foto grande
+    if (item.photo_path || item.comment) {
+      zonaSpunta.addEventListener('contextmenu', function (ev) {
+        ev.preventDefault();
         openDetailModal(item);
-      }, 550);
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
-      riga.addEventListener(ev, function () {
-        if (timer) { clearTimeout(timer); timer = null; }
       });
-    });
-    riga.addEventListener('click', function (ev) {
-      // se la pressione prolungata ha già aperto il dettaglio, il tocco non spunta
-      if (modalIsOpen()) ev.stopImmediatePropagation();
-    }, true);
+    }
 
     return riga;
+  }
+
+  // Al posto di una finestra: la riga stessa chiede conferma, così si vede
+  // quale prodotto si sta togliendo e si annulla con un tocco.
+  function chiediConferma(item, riga) {
+    if (riga.classList.contains('conferma')) return;
+    riga.classList.add('conferma');
+
+    var originale = Array.prototype.slice.call(riga.childNodes);
+    clearNode(riga);
+
+    var btnAnnulla = el('button', {
+      class: 'conferma-no',
+      type: 'button',
+      text: 'Annulla',
+      onclick: function () {
+        riga.classList.remove('conferma');
+        clearNode(riga);
+        originale.forEach(function (n) { riga.appendChild(n); });
+      },
+    });
+
+    var btnSi = el('button', {
+      class: 'conferma-si',
+      type: 'button',
+      text: 'Togli dalla lista',
+      onclick: async function () {
+        btnSi.disabled = true;
+        btnAnnulla.disabled = true;
+        btnSi.textContent = 'Attendere…';
+        var photoPath = item.photo_path;
+        var res = await sb.from('list_items').delete().eq('id', item.id);
+        if (res.error) {
+          toast('Non è stato possibile togliere "' + item.products.name + '": ' + res.error.message, true);
+          riga.classList.remove('conferma');
+          clearNode(riga);
+          originale.forEach(function (n) { riga.appendChild(n); });
+          return;
+        }
+        await removePhoto(photoPath);
+        activeItems = activeItems.filter(function (i) { return i.id !== item.id; });
+        renderList();
+        toast('"' + item.products.name + '" tolto dalla lista');
+      },
+    });
+
+    riga.appendChild(el('span', { class: 'conferma-testo', text: 'Togliere ' + item.products.name + '?' }));
+    riga.appendChild(btnAnnulla);
+    riga.appendChild(btnSi);
   }
 
 

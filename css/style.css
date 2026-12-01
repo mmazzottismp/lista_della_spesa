@@ -203,24 +203,74 @@ main > p:first-child, main > .stats-sub:first-child { padding-top: 14px; }
 .reparto.chiaro { color: var(--ink); }
 .reparto .n { font-size: 0.92rem; opacity: 0.85; }
 
-/* ---------- La riga del prodotto ---------- */
+/* ---------- La riga del prodotto ----------
+   Due bersagli affiancati: la parte larga spunta, il cestino toglie. */
 .riga {
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
-  padding: 15px 16px 16px;
   min-height: 76px;
-  border: none;
   border-bottom: 1px solid rgba(25, 39, 31, 0.14);
   border-left: 6px solid var(--cat, var(--grigio));
   background: var(--paper);
-  text-align: left;
-  font-family: var(--testo);
-  cursor: pointer;
   color: var(--ink);
 }
-.riga:active { background: var(--calce); }
+.zona-spunta {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  padding: 15px 10px 16px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: var(--testo);
+  color: inherit;
+  cursor: pointer;
+}
+.zona-spunta:active { background: var(--calce); }
+
+.cestino {
+  flex: 0 0 auto;
+  width: 56px;
+  border: none;
+  border-left: 1px solid rgba(25, 39, 31, 0.1);
+  background: none;
+  font-size: 1.2rem;
+  color: var(--grigio);
+  cursor: pointer;
+  opacity: 0.65;
+}
+.cestino:active { background: #FBECEA; opacity: 1; }
+
+/* La riga che chiede conferma: si vede quale prodotto si sta togliendo */
+.riga.conferma {
+  background: #FBECEA;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+.conferma-testo {
+  flex: 1 1 100%;
+  font-weight: 600;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+.conferma-no, .conferma-si {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 2px;
+  font-family: var(--insegna);
+  font-variation-settings: 'wdth' 100, 'wght' 700;
+  text-transform: uppercase;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.conferma-no { background: var(--paper); border: 2px solid var(--ink); color: var(--ink); }
+.conferma-si { background: var(--rosso); border: 2px solid var(--rosso); color: #fff; }
+.conferma-si:disabled, .conferma-no:disabled { opacity: 0.6; }
 
 /* la cassetta da spuntare */
 .quadro {
