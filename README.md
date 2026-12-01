@@ -164,11 +164,13 @@ che non funzionerebbe.
    - `VAPID_KEYS` — il JSON con le due chiavi, su una riga sola
    - `VAPID_SUBJECT` — un recapito, es. `mailto:tuo@indirizzo.it`
    - `WEBHOOK_SECRET` — una parola d'ordine inventata, lunga e a caso
-4. **Database → Webhooks → Create a new hook**:
-   - Name `avvisa-la-famiglia`, Table `list_items`, Events **Insert**
-   - Type **Supabase Edge Functions**, Function `notifica-lista`
-   - **HTTP Headers**: aggiungere `x-webhook-secret` con la stessa parola
-     d'ordine del punto 3
+4. **SQL Editor**: aprire [`collega_notifiche.sql`](./collega_notifiche.sql),
+   sostituire `INCOLLA_QUI_LA_PAROLA_DORDINE` con la stessa parola del punto 3,
+   e lanciarlo. Crea il collegamento fra la lista e la funzione.
+
+   (Nel pannello esisterebbe anche *Database → Webhooks*, ma quella voce si
+   sposta da una versione all'altra: lo script fa la stessa cosa e si rilancia
+   quando serve.)
 
 La parola d'ordine serve perché l'indirizzo della funzione è pubblico: senza,
 chiunque lo conoscesse potrebbe far squillare i telefoni di casa quando vuole.
