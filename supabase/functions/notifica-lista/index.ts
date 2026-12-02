@@ -16,8 +16,24 @@
 import * as webpush from 'jsr:@negrel/webpush@^0.5.0';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
+// Il recapito finisce nel claim "sub" del token di autenticazione, dove ci
+// vuole un URI valido. Uno spazio di troppo incollando il segreto nel
+// pannello — "mailto: tizio@..." — lo rende malformato, e Apple risponde
+// 403 BadJwtToken senza mai nominare lo spazio: ci è costato una mattina
+// il 02/12/2026. Qui lo spazio si toglie, invece di farlo pagare.
+function recapitoContatto(grezzo: string | undefined): string {
+  const pulito = (grezzo ?? '').trim().replace(/^(mailto:|https?:\/\/)\s+/i, '$1');
+  return pulito || 'mailto:famiglia@example.com';
+}
+
+// Quello che Apple e Google accettano: un mailto con una casella dentro,
+// oppure un indirizzo https. Tutto il resto fa rifiutare il token.
+function recapitoValido(sub: string): boolean {
+  return /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(sub) || /^https:\/\/\S+$/i.test(sub);
+}
+
 const VAPID_KEYS = Deno.env.get('VAPID_KEYS');
-const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:famiglia@example.com';
+const VAPID_SUBJECT = recapitoContatto(Deno.env.get('VAPID_SUBJECT'));
 const WEBHOOK_SECRET = Deno.env.get('WEBHOOK_SECRET');
 
 // I soli recapiti a cui questa funzione accetta di scrivere. Gli indirizzi
@@ -47,6 +63,57 @@ function stessaParola(a: string, b: string): boolean {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+// Quando un servizio di notifiche rifiuta, il motivo lo scrive nel CORPO
+// della risposta: Apple risponde {"reason":"BadJwtToken"}, Google un testo
+// simile. Senza leggerlo resta soltanto "invio fallito", che non dice niente
+// e rende il guasto invisibile — è costato un giro di diagnosi il 01/12/2026.
+async function motivoLeggibile(e: unknown, risposta?: Response): Promise<string> {
+  if (!risposta) return String(e).slice(0, 150);
+  let dettaglio = '';
+  try {
+    const corpo = (await risposta.text()).slice(0, 300);
+    try {
+      // Apple e Google mettono il motivo in un campo preciso: si prende
+      // quello, non tutto il corpo, per non riversare nella risposta roba
+      // che non abbiamo previsto.
+      const j = JSON.parse(corpo);
+      dettaglio = String(j.reason ?? j.error?.message ?? j.error ?? '');
+    } catch {
+      dettaglio = corpo;        // non era JSON: vale il testo, troncato
+    }
+  } catch {
+    // corpo già consumato: resta comunque lo stato, che è il grosso
+  }
+  dettaglio = dettaglio.slice(0, 120);
+  return risposta.status + ' ' + risposta.statusText + (dettaglio ? ' — ' + dettaglio : '');
+}
+
+// La chiave pubblica che questa funzione sta usando, scritta nella stessa
+// forma in cui sta in js/config.js, così le due si confrontano a occhio.
+// È pubblica per sua natura; la privata non esce di qui.
+function chiavePubblicaInUso(): string {
+  try {
+    const jwk = JSON.parse(VAPID_KEYS ?? '{}').publicKey;
+    if (!jwk?.x || !jwk?.y) return '(VAPID_KEYS non ha publicKey con x e y)';
+    const byte = (b64url: string) => {
+      const p = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      const pieno = p + '='.repeat((4 - (p.length % 4)) % 4);
+      return Uint8Array.from(atob(pieno), (c) => c.charCodeAt(0));
+    };
+    const punto = new Uint8Array(65);
+    punto[0] = 4;                       // punto in forma non compressa
+    punto.set(byte(jwk.x), 1);
+    punto.set(byte(jwk.y), 33);
+    return btoa(String.fromCharCode(...punto))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch {
+    // Senza il testo dell'eccezione, apposta: JSON.parse ricopia nel proprio
+    // messaggio un pezzo di quello che stava leggendo, e quello che sta
+    // leggendo qui è il segreto con dentro la chiave privata.
+    return '(VAPID_KEYS illeggibile: non è un JSON valido)';
+  }
 }
 
 const db = createClient(
@@ -113,6 +180,7 @@ Deno.serve(async (req) => {
     let inviate = 0;
     let scartati = 0;
     const scaduti: number[] = [];
+    const errori: string[] = [];
 
     await Promise.all(telefoni.map(async (t) => {
       if (!recapitoAmmesso(t.endpoint)) {
@@ -127,12 +195,22 @@ Deno.serve(async (req) => {
         });
         await sub.pushTextMessage(messaggio, {});
         inviate++;
+        // Si segna l'ultima consegna riuscita: a colpo d'occhio dice se quel
+        // telefono ha mai ricevuto qualcosa, o se non ha mai funzionato.
+        await db.from('push_subscriptions')
+          .update({ last_ok_at: new Date().toISOString() })
+          .eq('id', t.id);
       } catch (e) {
         // 404 e 410 vogliono dire che quel telefono non esiste più:
         // l'app è stata disinstallata o le notifiche revocate.
-        const stato = (e as { response?: { status?: number } })?.response?.status;
-        if (stato === 404 || stato === 410) scaduti.push(t.id);
-        else console.error('invio fallito', t.id, e);
+        const risposta = (e as { response?: Response })?.response;
+        if (risposta?.status === 404 || risposta?.status === 410) {
+          scaduti.push(t.id);
+          return;
+        }
+        const motivo = await motivoLeggibile(e, risposta);
+        errori.push(motivo);
+        console.error('invio fallito', t.id, motivo);
       }
     }));
 
@@ -141,7 +219,23 @@ Deno.serve(async (req) => {
       await db.from('push_subscriptions').delete().in('id', scaduti);
     }
 
-    return new Response(JSON.stringify({ inviate, rimossi: scaduti.length, scartati }), {
+    const esito: Record<string, unknown> = { inviate, rimossi: scaduti.length, scartati };
+    if (errori.length) {
+      esito.errori = errori.slice(0, 3);
+      // Un rifiuto del servizio di notifiche è quasi sempre una di due cose:
+      // la chiave pubblica con cui il telefono si è iscritto non è la coppia
+      // della privata che sta qui, oppure il recapito di contatto non va bene.
+      // Riportarle permette il confronto con js/config.js senza andare a
+      // frugare nei segreti.
+      esito.chiave_pubblica_in_uso = chiavePubblicaInUso();
+      esito.contatto_in_uso = VAPID_SUBJECT;
+      if (!recapitoValido(VAPID_SUBJECT)) {
+        esito.attenzione = 'VAPID_SUBJECT non è un recapito valido: ci vuole ' +
+          'mailto:casella@dominio.it oppure un indirizzo https, senza spazi.';
+      }
+    }
+
+    return new Response(JSON.stringify(esito), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
