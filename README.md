@@ -182,14 +182,55 @@ La chiave pubblica corrispondente sta già in [`js/config.js`](./js/config.js):
 Supabase. Se un domani vanno rigenerate, ogni telefono dovrà riaccendere gli
 avvisi.
 
+### Rigenerare le chiavi VAPID
+
+```
+node genera_chiavi_vapid.js
+```
+
+Stampa le due parti da aggiornare **insieme**: `VAPID_KEYS` fra i segreti di
+Supabase (contiene la privata, non va mai nella repo) e `VAPID_PUBLIC_KEY` in
+[`js/config.js`](./js/config.js). Cambiarne una sola fa rifiutare le notifiche
+da Apple con `403 BadJwtToken`.
+
+Dopo averle cambiate, **ogni telefono deve spegnere e riaccendere gli avvisi**
+dal profilo: l'iscrizione salvata è legata alla chiave pubblica di quando è
+stata creata, quindi resta sbagliata anche a server corretto.
+
 ### Se non arrivano
+
+Lo strumento è [`diagnosi_notifiche.sql`](./diagnosi_notifiche.sql): cinque
+query che dicono a quale anello si è rotto il giro. La più importante è la
+**parte 2**, che legge `net._http_response`: il trigger chiama la funzione e
+non aspetta risposta, quindi è l'unico posto dove un rifiuto resta scritto.
+
+Due trappole scoperte il 02/12/2026, nessuna delle due intuibile:
+
+- **Uno spazio in `VAPID_SUBJECT`.** Incollando il segreto nel pannello è
+  facile scrivere `mailto: tizio@dominio.it`. Quello spazio rende l'URI del
+  claim `sub` malformato e Apple risponde `403 BadJwtToken`, che sembra un
+  problema di chiavi e non lo è. La funzione adesso toglie gli spazi da sola e
+  avvisa se il recapito non ha una forma valida, ma il segreto va scritto bene.
+  Il pannello non mostra il valore di un segreto, solo il suo digest SHA256:
+  per sapere cosa contiene davvero si calcola l'SHA256 del valore sospetto e
+  si confronta.
+- **`net.http_post` non spedisce dentro la transazione.** Accoda la richiesta,
+  e chi la spedisce vede la coda solo dopo il commit. Il SQL Editor esegue
+  tutto in una transazione sola, quindi inserire una riga di prova e leggere
+  subito dopo la risposta — anche con `pg_sleep` in mezzo — legge sempre il
+  nulla, pure quando tutto funziona. L'inserimento e la lettura vanno lanciati
+  **separatamente**.
+
+Altre cose utili:
 
 - **Edge Functions → notifica-lista → Logs**: lì si vede se la funzione è stata
   chiamata e quante notifiche ha spedito.
 - Un telefono che disinstalla l'app o revoca il permesso smette di rispondere:
   la funzione se ne accorge e cancella da sola la sua registrazione.
-- Se nei log compare `403 non autorizzato`, la parola d'ordine nell'intestazione
-  del webhook non coincide con quella nei segreti della funzione.
+- Se compare `403 non autorizzato`, la parola d'ordine nell'intestazione del
+  webhook non coincide con quella nei segreti della funzione.
+- `inviate: 0` **senza** `motivo` vuol dire che un telefono c'era ma il servizio
+  ha rifiutato: il perché è nel campo `errori` della risposta.
 - Il piano gratuito include 500.000 chiamate al mese: per una famiglia non è
   un limite che si possa sfiorare.
 
